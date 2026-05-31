@@ -1,0 +1,95 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "Choropleth: waste generated per person by Australian state and territory, 2022-23. Click a state to focus on it; double-click to clear the selection.",
+  "width": "container",
+  "height": 430,
+  "projection": {
+    "type": "conicEqualArea",
+    "parallels": [-18, -36],
+    "rotate": [-134, 0]
+  },
+  "data": {
+    "url": "data/australia_states.topojson",
+    "format": {"type": "topojson", "feature": "STE_2021_AUST_GDA2020"}
+  },
+  "transform": [
+    {
+      "lookup": "properties.STE_NAME21",
+      "from": {
+        "data": {
+          "url": "data/waste_by_state_2022_23.csv",
+          "format": {"type": "csv"}
+        },
+        "key": "state_full",
+        "fields": [
+          "jurisdiction",
+          "state_full",
+          "waste_tonnes_per_person",
+          "generated_tonnes",
+          "population",
+          "recovery_rate",
+          "landfill_or_disposal_share"
+        ]
+      }
+    },
+    {"filter": "datum.waste_tonnes_per_person != null"},
+    {"calculate": "format(datum.waste_tonnes_per_person, '.2f') + ' t/person'", "as": "per_person_label"},
+    {"calculate": "format(datum.generated_tonnes / 1000000, '.1f') + ' Mt'", "as": "generated_label"},
+    {"calculate": "format(datum.population / 1000000, '.1f') + ' million people'", "as": "population_label"},
+    {"calculate": "format(datum.recovery_rate * 100, '.1f') + '%'", "as": "recovery_label"},
+    {"calculate": "format(datum.landfill_or_disposal_share * 100, '.1f') + '%'", "as": "disposal_label"}
+  ],
+  "params": [
+    {
+      "name": "focus_state",
+      "select": {
+        "type": "point",
+        "fields": ["state_full"],
+        "on": "click",
+        "clear": "dblclick"
+      }
+    }
+  ],
+  "mark": {
+    "type": "geoshape",
+    "tooltip": true,
+    "cursor": "pointer"
+  },
+  "encoding": {
+    "color": {
+      "field": "waste_tonnes_per_person",
+      "type": "quantitative",
+      "title": "Tonnes per person",
+      "scale": {"scheme": "greens"},
+      "legend": {"format": ".2f", "orient": "right"}
+    },
+    "stroke": {
+      "condition": {"param": "focus_state", "value": "#1b3a26", "empty": false},
+      "value": "#ffffff"
+    },
+    "strokeWidth": {
+      "condition": {"param": "focus_state", "value": 2.4, "empty": false},
+      "value": 0.6
+    },
+    "opacity": {
+      "condition": [
+        {"test": "length(data('focus_state_store')) === 0", "value": 1.0},
+        {"param": "focus_state", "empty": false, "value": 1.0}
+      ],
+      "value": 0.35
+    },
+    "tooltip": [
+      {"field": "state_full", "type": "nominal", "title": "State / Territory"},
+      {"field": "jurisdiction", "type": "nominal", "title": "Code"},
+      {"field": "per_person_label", "type": "nominal", "title": "Waste per person"},
+      {"field": "generated_label", "type": "nominal", "title": "Generated"},
+      {"field": "population_label", "type": "nominal", "title": "Population"},
+      {"field": "recovery_label", "type": "nominal", "title": "Recovery rate"},
+      {"field": "disposal_label", "type": "nominal", "title": "Disposal share"}
+    ]
+  },
+  "config": {
+    "view": {"stroke": null},
+    "background": "transparent"
+  }
+}

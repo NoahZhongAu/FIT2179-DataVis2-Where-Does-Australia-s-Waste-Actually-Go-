@@ -1,0 +1,165 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "Ranked horizontal composition of Australian waste by material, 2022-23. Bar length = generated million tonnes; colour = recovery rate. Hover or click a bar to focus one material; double-click to clear the click selection.",
+  "width": "container",
+  "height": 420,
+  "padding": {"top": 8, "left": 8, "right": 12, "bottom": 8},
+  "data": {
+    "url": "data/waste_by_material_2022_23.csv",
+    "format": {"type": "csv"}
+  },
+  "transform": [
+    {"calculate": "datum.generated_tonnes / 1000000", "as": "generated_million_tonnes"},
+    {"calculate": "format(datum.generated_tonnes / 1000000, '.1f') + ' Mt'", "as": "generated_label"},
+    {"calculate": "format(datum.material_share * 100, '.1f') + '%'", "as": "material_share_label"},
+    {"calculate": "format(datum.recovery_rate * 100, '.1f') + '%'", "as": "recovery_label"},
+    {"calculate": "format(datum.landfill_or_disposal_share * 100, '.1f') + '%'", "as": "disposal_label"}
+  ],
+  "encoding": {
+    "y": {
+      "field": "category",
+      "type": "nominal",
+      "title": null,
+      "sort": "-x",
+      "axis": {
+        "labelLimit": 220,
+        "labelExpr": "datum.label === 'Building and demolition materials' ? 'Building & demolition' : (datum.label === 'Textiles, leather and rubber (excl. tyres)' ? 'Textiles/leather/rubber' : datum.label)"
+      }
+    },
+    "x": {
+      "field": "generated_million_tonnes",
+      "type": "quantitative",
+      "title": "Waste generated (million tonnes)",
+      "axis": {"format": ".1f"}
+    }
+  },
+  "layer": [
+    {
+      "params": [
+        {
+          "name": "hover_material",
+          "select": {
+            "type": "point",
+            "fields": ["category"],
+            "on": "mouseover",
+            "clear": "mouseout"
+          }
+        },
+        {
+          "name": "select_material",
+          "select": {
+            "type": "point",
+            "fields": ["category"],
+            "on": "click",
+            "clear": "dblclick"
+          }
+        }
+      ],
+      "mark": {"type": "bar", "cornerRadiusEnd": 2, "height": {"band": 0.78}},
+      "encoding": {
+        "color": {
+          "field": "recovery_rate",
+          "type": "quantitative",
+          "title": "Recovery rate",
+          "scale": {"scheme": "greens", "domain": [0, 1]},
+          "legend": {"format": ".0%", "orient": "right"}
+        },
+        "opacity": {
+          "condition": [
+            {
+              "test": "length(data('select_material_store')) === 0 && length(data('hover_material_store')) === 0",
+              "value": 1.0
+            },
+            {"param": "select_material", "empty": false, "value": 1.0},
+            {"param": "hover_material", "empty": false, "value": 1.0}
+          ],
+          "value": 0.3
+        },
+        "stroke": {
+          "condition": [
+            {"param": "select_material", "empty": false, "value": "#1b3a26"},
+            {"param": "hover_material", "empty": false, "value": "#1b3a26"}
+          ],
+          "value": null
+        },
+        "strokeWidth": {
+          "condition": [
+            {"param": "select_material", "empty": false, "value": 1.8},
+            {"param": "hover_material", "empty": false, "value": 1.6}
+          ],
+          "value": 0
+        },
+        "tooltip": [
+          {"field": "category", "type": "nominal", "title": "Material"},
+          {"field": "generated_label", "type": "nominal", "title": "Waste generated"},
+          {"field": "material_share_label", "type": "nominal", "title": "Share of total waste"},
+          {"field": "recovery_label", "type": "nominal", "title": "Recovery rate"},
+          {"field": "disposal_label", "type": "nominal", "title": "Disposal share"}
+        ]
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "middle",
+        "dx": 6,
+        "fontSize": 11,
+        "color": "#2c2c2c"
+      },
+      "encoding": {
+        "text": {"field": "generated_million_tonnes", "type": "quantitative", "format": ".1f"}
+      }
+    },
+    {
+      "transform": [{"filter": "datum.category == 'Building and demolition materials'"}],
+      "mark": {
+        "type": "text",
+        "align": "right",
+        "baseline": "middle",
+        "dx": -8,
+        "fontSize": 11,
+        "fontStyle": "italic",
+        "color": "#ffffff"
+      },
+      "encoding": {
+        "text": {"value": "Largest stream"}
+      }
+    },
+    {
+      "transform": [{"filter": "datum.category == 'Plastics'"}],
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "middle",
+        "dx": 60,
+        "fontSize": 11,
+        "fontStyle": "italic",
+        "color": "#a94442"
+      },
+      "encoding": {
+        "text": {"value": "Low recovery"}
+      }
+    },
+    {
+      "transform": [{"filter": "datum.category == 'Textiles, leather and rubber (excl. tyres)'"}],
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "middle",
+        "dx": 60,
+        "fontSize": 11,
+        "fontStyle": "italic",
+        "color": "#a94442"
+      },
+      "encoding": {
+        "text": {"value": "Very low recovery"}
+      }
+    }
+  ],
+  "config": {
+    "view": {"stroke": null},
+    "axis": {"labelColor": "#2c2c2c", "titleColor": "#2c2c2c"},
+    "background": "transparent"
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "Parallel coordinates: 8 Australian states/territories across 5 normalised waste metrics, 2022-23. Use the state pill controls above the chart to focus one jurisdiction; choose Show all to compare every state at once.",
+  "width": "container",
+  "height": 380,
+  "padding": {"top": 8, "left": 8, "right": 12, "bottom": 8},
+  "data": {
+    "url": "data/state_parallel_metrics_2022_23.csv",
+    "format": {"type": "csv"}
+  },
+  "params": [
+    {"name": "focus_state", "value": "All"}
+  ],
+  "transform": [
+    {
+      "calculate": "{'Waste generated per person':'Waste/person','Recovered waste per person':'Recovered/person','Disposal waste per person':'Disposal/person','Recovery rate':'Recovery rate','Disposal share':'Disposal share'}[datum.metric]",
+      "as": "metric_short"
+    },
+    {
+      "calculate": "datum.higher_is_better === 'true' ? 'Higher is better' : (datum.higher_is_better === 'false' ? 'Lower is better' : 'Context-dependent')",
+      "as": "interpretation"
+    }
+  ],
+  "encoding": {
+    "x": {
+      "field": "metric_short",
+      "type": "nominal",
+      "sort": {"field": "metric_order"},
+      "axis": {
+        "title": null,
+        "labelAngle": 0,
+        "labelFontSize": 11,
+        "labelLimit": 140,
+        "labelPadding": 6,
+        "domain": false,
+        "ticks": false,
+        "grid": false
+      },
+      "scale": {"padding": 0.5}
+    },
+    "y": {
+      "field": "normalised_value",
+      "type": "quantitative",
+      "title": "Normalised value (0 = lowest, 1 = highest)",
+      "scale": {"domain": [0, 1]},
+      "axis": {"format": ".1f", "grid": true, "tickCount": 6}
+    },
+    "color": {
+      "field": "state_full",
+      "type": "nominal",
+      "title": "State / Territory",
+      "scale": {
+        "domain": [
+          "New South Wales",
+          "Victoria",
+          "Queensland",
+          "South Australia",
+          "Western Australia",
+          "Tasmania",
+          "Northern Territory",
+          "Australian Capital Territory"
+        ],
+        "range": [
+          "#4c78a8",
+          "#b279a2",
+          "#72b7b2",
+          "#54a24b",
+          "#ff9da6",
+          "#eeca3b",
+          "#e45756",
+          "#8cc5e3"
+        ]
+      },
+      "legend": null
+    }
+  },
+  "layer": [
+    {
+      "mark": {
+        "type": "line",
+        "interpolate": "linear"
+      },
+      "encoding": {
+        "detail": {"field": "state_full", "type": "nominal"},
+        "order": {"field": "metric_order", "type": "quantitative"},
+        "opacity": {
+          "condition": [
+            {"test": "focus_state === 'All'", "value": 0.6},
+            {"test": "datum.jurisdiction === focus_state", "value": 1.0}
+          ],
+          "value": 0.18
+        },
+        "strokeWidth": {
+          "condition": [
+            {"test": "focus_state === 'All'", "value": 2},
+            {"test": "datum.jurisdiction === focus_state", "value": 3.8}
+          ],
+          "value": 1.2
+        }
+      }
+    },
+    {
+      "mark": {
+        "type": "point",
+        "filled": true,
+        "size": 70,
+        "stroke": "#ffffff",
+        "strokeWidth": 1
+      },
+      "encoding": {
+        "opacity": {
+          "condition": [
+            {"test": "focus_state === 'All'", "value": 0.6},
+            {"test": "datum.jurisdiction === focus_state", "value": 1.0}
+          ],
+          "value": 0.15
+        },
+        "tooltip": [
+          {"field": "state_full", "type": "nominal", "title": "State / Territory"},
+          {"field": "metric", "type": "nominal", "title": "Metric"},
+          {"field": "display_value", "type": "nominal", "title": "Original value"},
+          {"field": "normalised_value", "type": "quantitative", "title": "Normalised (0-1)", "format": ".2f"},
+          {"field": "interpretation", "type": "nominal", "title": "Interpretation"}
+        ]
+      }
+    }
+  ],
+  "config": {
+    "view": {"stroke": null},
+    "axis": {"labelColor": "#2c2c2c", "titleColor": "#2c2c2c"},
+    "background": "transparent"
+  }
+}

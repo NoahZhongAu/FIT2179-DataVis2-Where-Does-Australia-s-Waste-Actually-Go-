@@ -1,0 +1,173 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "Strip plot of state-level recovery rates by material, 2022-23. Dropdowns above the chart let viewers focus a single material row or highlight one state's dots across all rows. A dark tick per row marks the median recovery rate across states.",
+  "width": "container",
+  "height": 600,
+  "padding": {"top": 6, "right": 16, "bottom": 8, "left": 8},
+  "data": {
+    "url": "data/material_recovery_distribution_2022_23.csv",
+    "format": {"type": "csv"}
+  },
+  "params": [
+    {
+      "name": "focus",
+      "value": "Show all materials",
+      "bind": {
+        "input": "select",
+        "name": "Focus material",
+        "element": "#strip-plot-controls",
+        "options": [
+          "Show all materials",
+          "Metals",
+          "Building and demolition materials",
+          "Organics",
+          "Hazardous wastes",
+          "Glass",
+          "Paper and cardboard",
+          "Other materials",
+          "Ash",
+          "Textiles, leather and rubber (excl. tyres)",
+          "Plastics"
+        ]
+      }
+    },
+    {
+      "name": "state_h",
+      "value": "None",
+      "bind": {
+        "input": "select",
+        "name": "Highlight state / territory",
+        "element": "#strip-plot-controls",
+        "options": ["None", "NSW", "Vic", "Qld", "SA", "WA", "Tas", "NT", "ACT"]
+      }
+    }
+  ],
+  "encoding": {
+    "y": {
+      "field": "category",
+      "type": "nominal",
+      "title": null,
+      "sort": [
+        "Metals",
+        "Building and demolition materials",
+        "Organics",
+        "Hazardous wastes",
+        "Glass",
+        "Paper and cardboard",
+        "Other materials",
+        "Ash",
+        "Textiles, leather and rubber (excl. tyres)",
+        "Plastics"
+      ],
+      "axis": {
+        "labelFontSize": 11,
+        "labelLimit": 220,
+        "labelPadding": 6,
+        "domain": false,
+        "ticks": false
+      }
+    },
+    "x": {
+      "field": "recovery_rate_percent",
+      "type": "quantitative",
+      "title": "Recovery rate (%)",
+      "scale": {"domain": [0, 100]},
+      "axis": {"format": ".0f", "grid": true, "tickCount": 6}
+    }
+  },
+  "layer": [
+    {
+      "transform": [
+        {"calculate": "(datum.state_order - 4.5) * 6", "as": "_jitter"}
+      ],
+      "mark": {
+        "type": "circle",
+        "stroke": "#ffffff",
+        "strokeWidth": 1.4
+      },
+      "encoding": {
+        "yOffset": {
+          "field": "_jitter",
+          "type": "quantitative",
+          "scale": {"domain": [-21, 21], "range": [-21, 21]}
+        },
+        "color": {
+          "field": "state_full",
+          "type": "nominal",
+          "title": "State / Territory",
+          "scale": {"scheme": "tableau10"},
+          "legend": {
+            "orient": "bottom",
+            "direction": "horizontal",
+            "columns": 4,
+            "labelFontSize": 11,
+            "symbolSize": 120,
+            "padding": 6
+          }
+        },
+        "size": {
+          "condition": [
+            {"test": "state_h != 'None' && datum.jurisdiction == state_h", "value": 130},
+            {"test": "state_h != 'None'", "value": 30},
+            {"test": "focus == 'Show all materials' || datum.category == focus", "value": 65}
+          ],
+          "value": 48
+        },
+        "opacity": {
+          "condition": [
+            {"test": "state_h != 'None' && datum.jurisdiction == state_h && (focus == 'Show all materials' || datum.category == focus)", "value": 0.95},
+            {"test": "state_h != 'None' && datum.jurisdiction == state_h", "value": 0.55},
+            {"test": "state_h != 'None'", "value": 0.06},
+            {"test": "focus == 'Show all materials' || datum.category == focus", "value": 0.75}
+          ],
+          "value": 0.08
+        },
+        "tooltip": [
+          {"field": "state_full", "type": "nominal", "title": "State / Territory"},
+          {"field": "category", "type": "nominal", "title": "Material"},
+          {"field": "recovery_rate_percent", "type": "quantitative", "title": "Recovery rate (%)", "format": ".1f"},
+          {"field": "generated_million_tonnes", "type": "quantitative", "title": "Generated (Mt)", "format": ".2f"},
+          {"field": "disposal_share_percent", "type": "quantitative", "title": "Disposal share (%)", "format": ".1f"}
+        ]
+      }
+    },
+    {
+      "transform": [
+        {
+          "aggregate": [
+            {"op": "median", "field": "recovery_rate_percent", "as": "median_recovery"},
+            {"op": "count", "as": "n_states"}
+          ],
+          "groupby": ["category"]
+        }
+      ],
+      "mark": {
+        "type": "tick",
+        "thickness": 6,
+        "size": 40,
+        "color": "#0a1a10",
+        "orient": "vertical"
+      },
+      "encoding": {
+        "x": {"field": "median_recovery", "type": "quantitative"},
+        "opacity": {
+          "condition": {
+            "test": "focus == 'Show all materials' || datum.category == focus",
+            "value": 1
+          },
+          "value": 0.18
+        },
+        "tooltip": [
+          {"field": "category", "type": "nominal", "title": "Material"},
+          {"field": "median_recovery", "type": "quantitative", "title": "Median recovery rate (%)", "format": ".1f"},
+          {"field": "n_states", "type": "quantitative", "title": "States in median"}
+        ]
+      }
+    }
+  ],
+  "config": {
+    "view": {"stroke": null},
+    "axis": {"labelColor": "#2c2c2c", "titleColor": "#2c2c2c"},
+    "background": "transparent"
+  }
+}

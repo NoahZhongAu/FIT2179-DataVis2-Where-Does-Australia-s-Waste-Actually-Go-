@@ -1,0 +1,167 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "Focus + context chart: a large material-trends line chart driven by a multi-select pill row above the chart. Any number of material streams can be compared at once; a compact time-range brush below zooms the year range.",
+  "padding": {"top": 6, "right": 18, "bottom": 8, "left": 8},
+  "data": {
+    "url": "data/waste_material_trends_by_year.csv",
+    "format": {"type": "csv"}
+  },
+  "transform": [
+    {"calculate": "isValid(datum.generated_million_tonnes) ? format(datum.generated_million_tonnes, '.1f') + ' Mt' : '—'", "as": "generated_label"},
+    {"calculate": "isValid(datum.recovery_rate) ? format(datum.recovery_rate * 100, '.1f') + '%' : '—'", "as": "recovery_label"},
+    {"calculate": "isValid(datum.landfill_or_disposal_share) ? format(datum.landfill_or_disposal_share * 100, '.1f') + '%' : '—'", "as": "disposal_label"}
+  ],
+  "params": [
+    {"name": "focus_set", "value": []},
+    {"name": "show_all", "value": false}
+  ],
+  "vconcat": [
+    {
+      "width": "container",
+      "height": 440,
+      "transform": [{"filter": {"param": "year_brush"}}],
+      "encoding": {
+        "x": {
+          "field": "financial_year",
+          "type": "ordinal",
+          "sort": {"field": "fy_start"},
+          "title": null,
+          "axis": {
+            "labelAngle": -35,
+            "labelFontSize": 11,
+            "labelPadding": 4,
+            "domain": false,
+            "ticks": false,
+            "grid": false
+          }
+        },
+        "y": {
+          "field": "generated_million_tonnes",
+          "type": "quantitative",
+          "title": "Generated waste (Mt)",
+          "axis": {"format": ".0f", "grid": true, "tickCount": 6}
+        },
+        "color": {
+          "field": "category",
+          "type": "nominal",
+          "title": "Material",
+          "scale": {
+            "domain": [
+              "Ash",
+              "Building and demolition materials",
+              "Glass",
+              "Hazardous wastes",
+              "Metals",
+              "Organics",
+              "Other materials",
+              "Paper and cardboard",
+              "Plastics",
+              "Textiles, leather and rubber (excl. tyres)"
+            ],
+            "range": [
+              "#4c78a8",
+              "#f58518",
+              "#e45756",
+              "#72b7b2",
+              "#54a24b",
+              "#eeca3b",
+              "#b279a2",
+              "#ff9da6",
+              "#9d755d",
+              "#bab0ac"
+            ]
+          },
+          "legend": null
+        },
+        "opacity": {
+          "condition": [
+            {"test": "show_all", "value": 0.55},
+            {"test": "length(focus_set) > 0 && indexof(focus_set, datum.category) >= 0", "value": 1.0},
+            {"test": "length(focus_set) === 0 && indexof(['Building and demolition materials', 'Organics', 'Ash', 'Paper and cardboard', 'Hazardous wastes'], datum.category) >= 0", "value": 0.92},
+            {"test": "length(focus_set) === 0", "value": 0.18}
+          ],
+          "value": 0.12
+        },
+        "strokeWidth": {
+          "condition": [
+            {"test": "show_all", "value": 1.8},
+            {"test": "length(focus_set) > 0 && indexof(focus_set, datum.category) >= 0", "value": 3.0},
+            {"test": "length(focus_set) === 0 && indexof(['Building and demolition materials', 'Organics', 'Ash', 'Paper and cardboard', 'Hazardous wastes'], datum.category) >= 0", "value": 2.4},
+            {"test": "length(focus_set) === 0", "value": 1.3}
+          ],
+          "value": 1.0
+        }
+      },
+      "layer": [
+        {
+          "mark": {"type": "line", "interpolate": "monotone"},
+          "encoding": {
+            "detail": {"field": "category", "type": "nominal"},
+            "order": {"field": "fy_start", "type": "quantitative"}
+          }
+        },
+        {
+          "mark": {
+            "type": "point",
+            "filled": true,
+            "size": 55,
+            "stroke": "#ffffff",
+            "strokeWidth": 0.8
+          },
+          "encoding": {
+            "tooltip": [
+              {"field": "category", "type": "nominal", "title": "Material"},
+              {"field": "financial_year", "type": "ordinal", "title": "Financial year"},
+              {"field": "generated_label", "type": "nominal", "title": "Generated waste"},
+              {"field": "recovery_label", "type": "nominal", "title": "Recovery rate"},
+              {"field": "disposal_label", "type": "nominal", "title": "Disposal share"}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "width": "container",
+      "height": 80,
+      "title": {"text": "Drag across the time bar to zoom.", "fontSize": 10, "fontWeight": "normal", "color": "#6b6b6b", "anchor": "start"},
+      "params": [
+        {
+          "name": "year_brush",
+          "select": {"type": "interval", "encodings": ["x"]}
+        }
+      ],
+      "transform": [
+        {
+          "aggregate": [{"op": "sum", "field": "generated_million_tonnes", "as": "total_mt"}],
+          "groupby": ["fy_start", "financial_year"]
+        }
+      ],
+      "mark": {
+        "type": "area",
+        "color": "#cfd9d3",
+        "interpolate": "monotone",
+        "line": {"color": "#6b7a72", "strokeWidth": 1.2}
+      },
+      "encoding": {
+        "x": {
+          "field": "fy_start",
+          "type": "quantitative",
+          "title": null,
+          "scale": {"domain": [2006, 2023]},
+          "axis": {"format": "d", "labelFontSize": 10, "tickCount": 6, "grid": false}
+        },
+        "y": {
+          "field": "total_mt",
+          "type": "quantitative",
+          "title": null,
+          "axis": null
+        }
+      }
+    }
+  ],
+  "config": {
+    "view": {"stroke": null},
+    "axis": {"labelColor": "#2c2c2c", "titleColor": "#2c2c2c"},
+    "background": "transparent"
+  }
+}

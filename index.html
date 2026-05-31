@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Where Does Australia's Waste Actually Go?</title>
+
+  <!-- Inline SVG favicon (Lucide Leaf, olive) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23404529' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19.2 2.96a1 1 0 0 1 1.8.66c0 1.32-.3 2.62-.86 3.84-.74 1.62-1.97 2.92-3.58 3.65A7.74 7.74 0 0 1 12 12.31'/%3E%3Cpath d='M2 21c0-3 1.85-5.36 5.08-6 1.5-.3 3-.5 4.92-1.84 1.32-.92 2.5-2.16 4-2.16 1.5 0 2.5 1 2.5 2.5C18.5 16 16 18 12 18.5 8.5 18.99 6 19.5 4 21'/%3E%3C/svg%3E">
+
+  <!-- Inter typography (Google Fonts) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Vega, Vega-Lite, vega-embed CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/vega@5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-lite@5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
+</head>
+<body>
+
+  <!-- ============================================================
+       STICKY TOP NAVIGATION
+       ============================================================ -->
+  <nav class="site-nav" aria-label="Section navigation">
+    <div class="container site-nav-inner">
+      <a href="#" class="site-nav-brand" aria-label="Australia's Waste  back to top">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"/><path d="m14 16-3 3 3 3"/><path d="M8.293 13.596 7.196 9.5 3.1 10.598"/><path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"/><path d="m13.378 9.633 4.096 1.098 1.097-4.096"/></svg>
+        <span>Australia&rsquo;s Waste</span>
+      </a>
+      <ul class="site-nav-links">
+        <li><a href="#section-national">Overview</a></li>
+        <li><a href="#section-where">States</a></li>
+        <li><a href="#section-what">Materials</a></li>
+        <li><a href="#section-fate">Pathways</a></li>
+        <li><a href="#section-improving">Progress</a></li>
+        <li><a href="#section-sources">Sources</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ============================================================
+       HERO / TITLE SECTION
+       ============================================================ -->
+  <header class="hero" role="banner">
+    <div class="container">
+      <p class="hero-eyebrow">FIT2179 &middot; Data Visualisation 2 &middot; Monash</p>
+
+      <div class="hero-body">
+        <div class="hero-text">
+          <h1 class="hero-title">Where Does Australia&rsquo;s Waste Actually Go?</h1>
+          <p class="hero-subtitle">
+            A data story on how waste is generated, recovered, recycled,
+            reused, and disposed across Australian states and materials.
+          </p>
+          <p class="hero-intro">
+            Australia&rsquo;s waste system looks successful at first glance:
+            most waste is recovered rather than disposed. But the national
+            total hides important differences in how much each state
+            generates, which materials are hardest to recover, and where
+            waste finally ends up.
+          </p>
+          <div class="hero-actions">
+            <a href="#section-national" class="btn btn-primary">
+              Explore the data
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+            </a>
+            <a href="#section-sources" class="btn btn-light">Sources &amp; methods</a>
+          </div>
+          <p class="hero-path" aria-label="Story path">
+            National picture &rarr; State differences &rarr; Material challenges
+            &rarr; Final waste pathways &rarr; Recovery progress
+          </p>
+        </div>
+
+        <aside class="hero-floating" aria-label="Headline waste figure">
+          <p class="eyebrow">Recovered in 2022/23</p>
+          <p class="hero-floating-stat">66%</p>
+          <p class="hero-floating-text">
+            Two-thirds of Australia&rsquo;s 75.6&nbsp;Mt of waste was
+            recovered last year  recycling, energy recovery or
+            reuse. Roughly one-third was still disposed of.
+          </p>
+        </aside>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+   
+<!-- ============================================================
+     SECTION 1: THE NATIONAL PICTURE
+     This section introduces the national-scale waste story.
+     ============================================================ -->
+<section id="section-national" class="story-section">
+  <p class="eyebrow">National Overview</p>
+  <h2 class="section-heading">The National Picture</h2>
+
+  <p class="section-intro">
+    Australia generated about 75.6 million tonnes of waste in 2022/23.
+    Around two-thirds was recovered through recycling, reuse, or energy
+    recovery, while about one-third was still disposed of. This national view
+    sets the baseline before looking at differences between states,
+    materials, and waste pathways.
+  </p>
+
+  <!-- KPI Overview: static headline cards -->
+  <div class="chart-block">
+    <h3 class="chart-title">Australia recovered more waste than it disposed of</h3>
+
+    <p class="chart-takeaway">
+      The headline figures show the overall scale of Australia&rsquo;s waste
+      system in 2022/23. Recovery is the larger outcome, but disposal
+      still represents more than 25 million tonnes, so the national recovery
+      rate should not be read as the problem being solved.
+    </p>
+    <p class="chart-note">
+      <em>How to read:</em> Read the cards from left to right  total
+      waste generated, waste recovered, waste disposed, and the share
+      recovered.
+    </p>
+
+    <div id="kpi-overview" class="kpi-grid" aria-label="Headline waste indicators for Australia in 2022-23">
+      <article class="kpi-card">
+        <span class="icon-badge" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        </span>
+        <p class="kpi-label">Generated waste</p>
+        <p class="kpi-value">75.6 Mt</p>
+        <p class="kpi-note">Total waste generated</p>
+      </article>
+
+      <article class="kpi-card">
+        <span class="icon-badge" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"/><path d="m14 16-3 3 3 3"/><path d="M8.293 13.596 7.196 9.5 3.1 10.598"/><path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"/><path d="m13.378 9.633 4.096 1.098 1.097-4.096"/></svg>
+        </span>
+        <p class="kpi-label">Recovered waste</p>
+        <p class="kpi-value">49.9 Mt</p>
+        <p class="kpi-note">Recycling, reuse and energy recovery</p>
+      </article>
+
+      <article class="kpi-card">
+        <span class="icon-badge" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+        </span>
+        <p class="kpi-label">Disposed waste</p>
+        <p class="kpi-value">25.7 Mt</p>
+        <p class="kpi-note">Waste sent to disposal</p>
+      </article>
+
+      <article class="kpi-card">
+        <span class="icon-badge" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+        </span>
+        <p class="kpi-label">Share recovered</p>
+        <p class="kpi-value">66.0%</p>
+        <p class="kpi-note">Recovery rate</p>
+      </article>
+    </div>
+
+    <p class="annotation">
+      <strong>Key takeaway:</strong> Recovery is the majority outcome, but
+      disposal remains a large national waste stream.
+    </p>
+    <p class="chart-meta">
+      Mt = million tonnes. Values are for 2022/23.
+    </p>
+  </div>
+
+  <!-- Waffle / part-to-whole: recovered vs disposed, 2022-23 -->
+  <div class="chart-block waffle-card">
+    <h3 class="chart-title">Two-thirds recovered, one-third still disposed</h3>
+    <p class="chart-takeaway">
+      This square chart turns the national recovery split into a simple
+      visual comparison. Instead of relying on percentages alone, each
+      square represents about 1% of Australia&rsquo;s total waste generated
+      in 2022/23.
+    </p>
+    <p class="chart-note">
+      <em>How to read:</em> Each square represents about 1% of total waste.
+      Green squares show recovered waste; brown squares show disposed waste.
+      Click a legend item to focus on one outcome, and double-click the
+      chart to reset.
+    </p>
+
+    <div class="waffle-layout">
+      <div
+        id="waffle-recovery-disposal"
+        class="chart-container waffle-chart"
+        aria-label="Waffle chart: 100 cells representing Australia's 2022-23 waste; coloured by recovered or disposed. The legend acts as a focus control."
+      >
+        <p class="chart-loading">Loading chart&hellip;</p>
+      </div>
+
+      <aside class="waffle-explainer" aria-label="Recovered vs disposed key facts">
+        <h4 class="waffle-explainer-title">How to read</h4>
+        <p class="waffle-explainer-text">
+          Each square represents about 1% of total waste.
+        </p>
+        <ul class="waffle-stats">
+          <li>
+            <span class="waffle-swatch waffle-swatch-recovered" aria-hidden="true"></span>
+            <span><strong>Recovered:</strong> 66% / 49.9&nbsp;Mt</span>
+          </li>
+          <li>
+            <span class="waffle-swatch waffle-swatch-disposed" aria-hidden="true"></span>
+            <span><strong>Disposed:</strong> 34% / 25.7&nbsp;Mt</span>
+          </li>
+        </ul>
+        <p class="waffle-explainer-message">
+          Recovery is the majority outcome, but disposal still accounts for
+          roughly one-third of all waste.
+        </p>
+      </aside>
+    </div>
+
+    <p class="annotation">
+      <strong>Key takeaway:</strong> Australia recovers most of its waste,
+      but roughly one-third still ends up in disposal  about
+      25.7 Mt in 2022/23.
+    </p>
+    <p class="chart-meta">
+      Source: National Waste and Resource Recovery Database 2024.
+    </p>
+  </div>
+
+  <!-- National Trend -->
+  <div class="chart-block">
+    <h3 class="chart-title">Waste generation is still rising</h3>
+
+    <p class="chart-takeaway">
+      Australia&rsquo;s waste generation has increased over the long term,
+      reaching about 75.6 Mt in 2022/23. This matters because recovery
+      improvements can be partly offset if the total amount of waste
+      continues to grow.
+    </p>
+    <p class="chart-note">
+      <em>How to read:</em> The line shows total waste generated each year.
+      Hover over a year for exact values. Drag across the time bar below to
+      zoom into a shorter period.
+    </p>
+
+    <div class="trend-stat-row" aria-label="Latest year summary">
+      <span class="trend-stat-label">Latest year: 2022/23</span>
+      <ul class="trend-stat-pills">
+        <li><span class="pill-key">Generated</span> <span class="pill-value">75.6&nbsp;Mt</span></li>
+        <li><span class="pill-key">Recovered</span> <span class="pill-value">49.9&nbsp;Mt</span></li>
+        <li><span class="pill-key">Disposed</span> <span class="pill-value">25.7&nbsp;Mt</span></li>
+        <li><span class="pill-key">Recovery rate</span> <span class="pill-value">66%</span></li>
+      </ul>
+    </div>
+
+    <div
+      id="national-trend"
+      class="chart-container trend-card-chart"
+      aria-label="Line chart of Australian waste generation in million tonnes from 2006-07 to 2022-23. A brush below the chart zooms the focus chart to a selected year range."
+    >
+      <p class="chart-loading">Loading chart&hellip;</p>
+    </div>
+
+    <p class="annotation">
+      <strong>Key takeaway:</strong> Even when recovery improves, a larger
+      waste stream can keep disposal pressure high.
+    </p>
+    <p class="chart-meta">
+      Source: National Waste and Resource Recovery Database 2024,
+      Australian Government Department of Climate Change, Energy, the Environment and Water.
+      Cleaned to category-level headline records.
+    </p>
+  </div>
+</section>
+    <!-- ============================================================
+         SECTION 2: WHERE WASTE IS GENERATED
+         Edit the paragraph below to add narrative text.
+         ============================================================ -->
+    <section id="section-where" class="story-section">
+      <p class="eyebrow">State Differences</p>
+      <h2 class="section-heading">Where Waste Is Generated</h2>
+      <p class="section-intro">
+        State totals can be misleading because larger states naturally produce
+        more waste. This section compares waste generation in two fairer ways:
+        waste generated per person, and the relationship between per-person
+        waste and recovery rate.
+      </p>
+
+      <!-- Waste Map -->
+      <div class="chart-block">
+        <h3 class="chart-title">Per-person waste reveals pressure hidden by state size</h3>
+        <p class="chart-takeaway">
+          The map adjusts waste generation by population. This makes states
+          and territories easier to compare because it avoids treating
+          large-population states as worse simply because they have more
+          people.
+        </p>
+        <p class="chart-note">
+          <em>How to read:</em> Darker shading means more waste generated per
+          person. Hover or click a state to inspect its exact value.
+        </p>
+
+        <div
+          id="waste-map"
+          class="chart-container"
+          aria-label="Choropleth map of Australia coloured by waste generated per person in 2022-23. Click a state to focus on it; double-click to clear the selection."
+        >
+          <p class="chart-loading">Loading map&hellip;</p>
+        </div>
+
+        <p class="annotation">
+          <strong>Why per person?</strong> Total waste can make larger
+          states look worse simply because they have more residents.
+          Per-person waste gives a fairer comparison across jurisdictions.
+        </p>
+        <p class="annotation">
+          <strong>Key takeaway:</strong> Per-person waste helps reveal waste
+          pressure more fairly than total tonnage alone.
+        </p>
+        <p class="chart-meta">
+          Source: National Waste and Resource Recovery Database 2024; ABS
+          population data. Values are for 2022/23. Waste per person =
+          generated tonnes / population.
+        </p>
+      </div>
+
+      <!-- Waste vs Recovery Scatter -->
+      <div class="chart-block">
+        <h3 class="chart-title">High waste generation does not guarantee high recovery</h3>
+        <p class="chart-takeaway">
+          This scatterplot compares two questions at once: how much waste
+          each jurisdiction generates per person, and how much of that waste
+          is recovered. It shows that generation and recovery are related
+          but separate problems.
+        </p>
+        <p class="chart-note">
+          <em>How to read:</em> Each point is one state or territory; the
+          dashed lines show national averages. Hover or click a point to
+          inspect one jurisdiction.
+        </p>
+        <aside class="trend-info" aria-label="How to read this chart">
+          <p><strong>What:</strong> Each point represents one state or territory. The x-axis shows waste generated per person, the y-axis shows recovery rate, and point size shows total waste generated.</p>
+          <p><strong>Why:</strong> This chart helps identify whether a jurisdiction&rsquo;s challenge is mainly high waste generation, low recovery, or both.</p>
+          <p><strong>How to read:</strong> Points further right generate more waste per person. Points higher up recover a larger share of waste. The dashed lines show national averages. Hover or click a point to inspect one jurisdiction.</p>
+          <p><strong>Careful:</strong> Do not read the chart as simply &ldquo;right is bad&rdquo; or &ldquo;left is good&rdquo;. A state may generate more waste per person but still recover a high share.</p>
+        </aside>
+        <div id="waste-recovery-scatter" class="chart-container">
+          <p class="chart-loading">Loading chart&hellip;</p>
+        </div>
+        <p class="annotation">
+          <strong>Key takeaway:</strong> The most concerning cases are
+          jurisdictions that combine above-average per-person waste with
+          below-average recovery.
+        </p>
+        <p class="chart-meta">
+          Source: National Waste and Resource Recovery Database 2024; ABS
+          population data. Point size represents total waste generated.
+        </p>
+      </div>
+
+      <!-- Parallel Coordinates: state profiles across 5 metrics -->
+      <div class="chart-block">
+        <h3 class="chart-title">Each state has a different waste profile</h3>
+        <p class="chart-takeaway">
+          This profile chart compares multiple waste indicators on a common
+          0/1 scale. It is useful for seeing whether a state&rsquo;s
+          issue is mainly generation, recovery, disposal, or disposal share.
+        </p>
+        <p class="chart-note">
+          <em>How to read:</em> Each line is one state or territory. Values
+          are normalised within each metric so the line shape shows the
+          relative profile, not the original units. Use the state controls
+          to focus one jurisdiction.
+        </p>
+        <aside class="trend-info" aria-label="How to read this chart">
+          <p><strong>What:</strong> Each line represents one state or territory across five normalised waste metrics.</p>
+          <p><strong>Why:</strong> The chart summarises multiple indicators in one view, making it easier to compare jurisdiction profiles rather than one metric at a time.</p>
+          <p><strong>How to read:</strong> Compare the shape of each line across the axes. Use the state buttons to focus on one jurisdiction and reduce visual clutter.</p>
+          <p><strong>Careful:</strong> Values are normalised within each metric, so this chart shows relative profile shape, not the original units. Higher is not always better: recovery rate is better when high, while waste per person, disposal per person, and disposal share are generally better when low.</p>
+        </aside>
+
+        <div
+          class="state-pills"
+          id="state-parallel-pills"
+          role="group"
+          aria-label="State and territory focus controls for the parallel coordinates chart"
+        >
+          <button type="button" class="state-pill state-pill-all is-active" data-state="All" aria-pressed="true">Show all</button>
+          <button type="button" class="state-pill" data-state="NSW" data-color="#4c78a8" aria-pressed="false"><span class="state-pill-swatch" style="background:#4c78a8"></span>NSW</button>
+          <button type="button" class="state-pill" data-state="Vic" data-color="#b279a2" aria-pressed="false"><span class="state-pill-swatch" style="background:#b279a2"></span>Vic</button>
+          <button type="button" class="state-pill" data-state="Qld" data-color="#72b7b2" aria-pressed="false"><span class="state-pill-swatch" style="background:#72b7b2"></span>Qld</button>
+          <button type="button" class="state-pill" data-state="SA"  data-color="#54a24b" aria-pressed="false"><span class="state-pill-swatch" style="background:#54a24b"></span>SA</button>
+          <button type="button" class="state-pill" data-state="WA"  data-color="#ff9da6" aria-pressed="false"><span class="state-pill-swatch" style="background:#ff9da6"></span>WA</button>
+          <button type="button" class="state-pill" data-state="Tas" data-color="#eeca3b" aria-pressed="false"><span class="state-pill-swatch" style="background:#eeca3b"></span>Tas</button>
+          <button type="button" class="state-pill" data-state="NT"  data-color="#e45756" aria-pressed="false"><span class="state-pill-swatch" style="background:#e45756"></span>NT</button>
+          <button type="button" class="state-pill" data-state="ACT" data-color="#8cc5e3" aria-pressed="false"><span class="state-pill-swatch" style="background:#8cc5e3"></span>ACT</button>
+        </div>
+
+        <div
+          id="state-parallel-coordinates"
+          class="chart-container parallel-chart"
+          aria-label="Parallel coordinates chart: eight Australian states and territories compared across five normalised waste metrics for 2022-23. The pill controls above choose which jurisdiction is focused."
+        >
+          <p class="chart-loading">Loading chart&hellip;</p>
+        </div>
+        <p class="annotation">
+          <strong>Key takeaway:</strong> State performance is
+          multidimensional  a jurisdiction can perform well on
+          recovery but still generate a high amount of waste per person.
+        </p>
+        <p class="chart-meta">
+          Source: National Waste and Resource Recovery Database 2024; ABS
+          population data. Metrics are normalised within each column for
+          comparison.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 3: WHAT WASTE IS MADE OF
+         Edit the paragraph below to add narrative text.
+         ============================================================ -->
+    <section id="section-what" class="story-section">
+      <p class="eyebrow">Material Breakdown</p>
+      <div class="section-header-split">
+        <div>
+          <h2 class="section-heading">What Waste Is Made Of</h2>
+          <p class="section-intro">
+            Waste outcomes depend heavily on material type. Heavy
+            construction materials dominate total waste by weight, while
+            lighter streams such as plastics and textiles are harder to
+            recover. This section compares both the scale of each material
+            stream and how successfully it is recovered.
+          </p>
+        </div>
+        <figure class="section-image-card">
+          <img
+            src="assets/images/material-crushed-cans.jpg"
+            alt="Close-up of crushed aluminium cans, representing material recovery and recycling streams."
+            loading="lazy"
+          >
+          <figcaption>Material recovery &middot; Crushed aluminium cans</figcaption>
+        </figure>
+      </div>
+
+      <!-- Material Composition -->
+      <div class="chart-block">
+        <h3 class="chart-title">Construction materials dominate Australia&rsquo;s waste stream</h3>
+        <p class="chart-takeaway">
+          This chart separates material scale from material recovery.
+          Building and demolition materials make up the largest stream by
+          weight, while smaller streams such as plastics and textiles remain
+          important because they are much harder to recover.
+        </p>
+        <p class="chart-note">
+          <em>How to read:</em> Bar length shows the amount of waste
+          generated. Colour shows recovery rate  longer bars mean
+          larger material streams; darker colour means higher recovery.
+          Hover or click a material for exact values.
+        </p>
+        <div
+          id="material-treemap"
+          class="chart-container"
+          aria-label="Horizontal bar chart of Australian waste generated by material in 2022-23. Bar length is million tonnes; colour is recovery rate. Hover or click a bar to focus one material; double-click to clear."
+        >
+          <p class="chart-loading">Loading chart&hellip;</p>
+        </div>
+        <p class="annotation">
+          <strong>Key takeaway:</strong> The largest waste stream is not
+          always the hardest to recover. Plastics and textiles are smaller
+          by weight but remain low-recovery materials.
+        </p>
+        <p class="chart-meta">
+          Source: National Waste and Resource Recovery Database 2024.
+          Values are for 2022/23.
+        </p>
+      </div>
+
+      <!-- State x Material Heatmap -->
+      <div class="chart-block">
+        <h3 class="chart-title">Low recovery clusters around plastics and textiles</h3>
+        <p class="chart-takeaway">
+          The heatmap shows that recovery performance depends on both
+          material and location. Some materials are recovered strongly
+          across most states, while plastics and textiles remain weak across
+          many jurisdictions.
+        </p>
+        <p class="chart-note">
+          <em>How to read:</em> Each cell compares one state and one
+          material. Greener cells mean higher recovery rates; redder cells
+          highlight low recovery. Hover or click a cell to inspect exact
+          values; double-click to clear the click selection.
+        </p>
+        <p class="chart-note">
+          Grey N/A cells indicate no valid recovery-rate value, usually
+          because little or no waste was recorded for that material in that
+          state.
+        </p>
+        <aside class="trend-info" aria-label="How to read this chart">
+          <p><strong>What:</strong> Each cell compares one state or territory with one material stream.</p>
+          <p><strong>Why:</strong> This chart reveals whether low recovery is a local issue or a material-wide challenge.</p>
+          <p><strong>How to read:</strong> High-recovery colours show stronger recovery rates; low-recovery colours highlight weaker outcomes. Grey cells marked N/A mean no valid recovery-rate value was available. Hover or click a cell for exact values.</p>
+          <p><strong>Careful:</strong> Do not rely only on colour differences. Use the legend, labels, and tooltip values to confirm whether a cell represents high or low recovery.</p>
+        </aside>
+        <p class="annotation annotation-warning">
+          Red cells cluster around plastics and textiles, showing that these
+          materials have low recovery across many states.
+        </p>
+        <div
+          id="state-material-heatmap"
+          class="chart-container"
+          aria-label="Heatmap of recovery rate by state or territory (rows) and material category (columns), 2022-23. Hover or click a cell to focus one state-material combination; the cell's row and column stay vivid while other cells fade. Double-click to clear."
+        >
+          <p class="chart-loading">Loading chart&hellip;</p>
+        </div>
+        <p class="annotation">
+          <strong>Key takeaway:</strong> Repeated low-recovery cells for
+          plastics and textiles suggest these materials are difficult to
+          recover across much of Australia.
+        </p>
+        <p class="chart-meta">
+          Source: National Waste and Resource Recovery Database 2024.
+          Colour shows recovery rate.
+        </p>
+      </div>
+
+      <!-- Strip plot: how recovery rates vary across states by material -->
+      <div class="chart-block">
+        <h3 class="chart-title">Some materials are consistently recovered; others vary widely</h3>
+        <p class="chart-takeaway">
+          This dot plot shows the spread of recovery rates across states for
+          each material. A tight cluster means jurisdictions perform
+          similarly, while a wide spread means recovery depends strongly on
+          where the material is generated.
+        </p>
+        <p class="chart-note">
+          <em>How to read:</em> Each dot represents one state or territory.
+          Dots further right mean higher recovery; vertical ticks show the
+          median recovery rate across states.
+        </p>
+        <aside class="strip-plot-info" aria-label="How to read this chart">
+          <p><strong>What:</strong> Each dot represents one state or territory for one material.</p>
+          <p><strong>Why:</strong> The spread of dots shows whether recovery is consistent nationally or uneven between states.</p>
+          <p><strong>How to read:</strong> Dots further right mean higher recovery. The vertical tick shows the median recovery rate for that material. Use the controls to focus on one material or highlight one state.</p>
+          <p><strong>Careful:</strong> The vertical tick is the median across states, not the national average weighted by waste volume.</p>
+        </aside>
+        <div
+          id="strip-plot-controls"
+          class="strip-plot-controls"
+          role="group"
+          aria-label="Strip plot focus controls"
+        ></div>
+        <div
+          id="material-recovery-distribution"
+          class="chart-container distribution-chart"
+          aria-label="Interactive strip plot of state-level recovery rates by material in 2022-23. Two dropdowns above the chart let viewers focus a single material row or highlight one state's dots across all rows; a dark tick per row marks the median."
+        >
+          <p class="chart-loading">Loading chart&hellip;</p>
+        </div>
+        <p class="annotation">
+          <strong>Key takeaway:</strong> Metals are generally recovered
+          well, while plastics and textiles remain low across most states.
+          Building and demolition materials are high overall but uneven.
+        </p>
+        <p class="chart-meta">
+          Source: National Waste and Resource Recovery Database 2024. Each dot
+          represents one state or territory in 2022/23.
+        </p>
+      </div>
+
+      <!-- Interactive overview: focus chart + time brush -->
+      <div class="chart-block">
+        <h3 class="chart-title">Material streams have changed at different speeds</h3>
+        <p class="chart-takeaway">
+          This line chart shows how material streams have changed over time.
+          The default view highlights large or important streams so the
+          chart remains readable instead of becoming a crowded bundle of
+          lines.
+        </p>
+        <p class="chart-note">
+          <em>How to read:</em> Select one or more material streams to
+          compare them over time. Unselected streams remain visible in the
+          background.
+        </p>
+        <aside class="trend-info" aria-label="How to read this chart">
+          <p><strong>What:</strong> Each line shows one material stream over time.</p>
+          <p><strong>Why:</strong> This chart shows whether changes in national waste are driven by particular materials rather than all materials moving together.</p>
+          <p><strong>How to read:</strong> Select one or more materials to compare. Use &ldquo;Show all&rdquo; to display every stream, or &ldquo;Highlight main streams&rdquo; to return to the guided view. Drag the time bar to zoom into a shorter period.</p>
+          <p><strong>Careful:</strong> When all streams are visible, smaller materials can be visually overwhelmed by larger streams. Use selection to compare a few streams at a time.</p>
+        </aside>
+        <div
+          class="state-pills"
+          id="material-trend-pills"
+          role="group"
+          aria-label="Material trend focus controls"
+        >
+          <button type="button" class="state-pill state-pill-all" data-action="show-all" aria-pressed="false">Show all</button>
+          <button type="button" class="state-pill state-pill-all" data-action="highlight-main" aria-pressed="true">Highlight main streams</button>
+          <span class="pill-row-label" aria-hidden="true">Compare:</span>
+          <button type="button" class="state-pill" data-material="Building and demolition materials" aria-pressed="false"><span class="state-pill-swatch" style="background:#f58518"></span>Building &amp; demolition</button>
+          <button type="button" class="state-pill" data-material="Organics" aria-pressed="false"><span class="state-pill-swatch" style="background:#eeca3b"></span>Organics</button>
+          <button type="button" class="state-pill" data-material="Ash" aria-pressed="false"><span class="state-pill-swatch" style="background:#4c78a8"></span>Ash</button>
+          <button type="button" class="state-pill" data-material="Paper and cardboard" aria-pressed="false"><span class="state-pill-swatch" style="background:#ff9da6"></span>Paper/cardboard</button>
+          <button type="button" class="state-pill" data-material="Hazardous wastes" aria-pressed="false"><span class="state-pill-swatch" style="background:#72b7b2"></span>Hazardous wastes</button>
+          <button type="button" class="state-pill" data-material="Metals" aria-pressed="false"><span class="state-pill-swatch" style="background:#54a24b"></span>Metals</button>
+          <button type="button" class="state-pill" data-material="Glass" aria-pressed="false"><span class="state-pill-swatch" style="background:#e45756"></span>Glass</button>
+          <button type="button" class="state-pill" data-material="Plastics" aria-pressed="false"><span class="state-pill-swatch" style="background:#9d755d"></span>Plastics</button>
+          <button type="button" class="state-pill" data-material="Textiles, leather and rubber (excl. tyres)" aria-pressed="false"><span class="state-pill-swatch" style="background:#bab0ac"></span>Textiles/leather/rubber</button>
+          <button type="button" class="state-pill" data-material="Other materials" aria-pressed="false"><span class="state-pill-swatch" style="background:#b279a2"></span>Other</button>
+        </div>
+        <div
+          id="material-trend-overview"
+          class="chart-container trend-overview-chart"
+          aria-label="Focus + context chart of generated waste in million tonnes by material category from 2006-07 to 2022-23. A dropdown above the chart controls which material is highlighted, and a time-range brush below zooms the focus chart to a year range."
+        >
+          <p class="chart-loading">Loading chart&hellip;</p>
+        </div>
+        <p class="annotation">
+          <strong>Key takeaway:</strong> Large streams such as construction
+          materials and organics drive much of the national pattern, while
+          smaller streams need interaction to be compared clearly.
+        </p>
+        <p class="chart-meta">
+          Source: National Waste and Resource Recovery Database 2024.
+          Values are shown in million tonnes.
+        </p>
+      </div>
+
+    </section>
+
+    <!-- ============================================================
+         SECTION 4: WHERE WASTE ENDS UP
+         Edit the paragraph below to add narrative text.
+         ============================================================ -->
+    <section id="section-fate" class="story-section">
+      <p class="eyebrow">Waste Pathways</p>
+      <h2 class="section-heading">Where Waste Ends Up</h2>
+      <p class="section-intro">
+        Waste does not disappear after collection. It is recycled, recovered
+        for energy, reused, or disposed of. This section compares how
+        Australia&rsquo;s final waste pathways have changed over time and
+        how different source streams contribute to those outcomes.
+      </p>
+
+      <!-- Source → Material → Fate process cards -->
+      <div class="process-cards" role="group" aria-label="Waste pathway stages">
+        <article class="process-card">
+          <span class="icon-badge" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M17 18h1"/><path d="M12 18h1"/><path d="M7 18h1"/></svg>
+          </span>
+          <span class="process-card-step">Step 01 &middot; Source</span>
+          <span class="process-card-title">Where waste comes from</span>
+          <p class="process-card-text">
+            Construction and demolition (C&amp;D), commercial and industrial
+            (C&amp;I), and municipal solid waste (MSW) generate Australia&rsquo;s
+            waste before any recovery happens.
+          </p>
+        </article>
+
+        <span class="process-arrow" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </span>
+
+        <article class="process-card">
+          <span class="icon-badge" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+          </span>
+          <span class="process-card-step">Step 02 &middot; Material</span>
+          <span class="process-card-title">What it is made of</span>
+          <p class="process-card-text">
+            Each waste stream contains many materials  concrete,
+            organics, paper, plastics, metals  that determine how
+            recoverable it actually is.
+          </p>
+        </article>
+
+        <span class="process-arrow" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </span>
+
+        <article class="process-card">
+          <span class="icon-badge" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"/><path d="m14 16-3 3 3 3"/><path d="M8.293 13.596 7.196 9.5 3.1 10.598"/><path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"/><path d="m13.378 9.633 4.096 1.098 1.097-4.096"/></svg>
+          </span>
+          <span class="process-card-step">Step 03 &middot; Fate</span>
+          <span class="process-card-title">Where it ends up</span>
+          <p class="process-card-text">
+            Recovery streams  recycling, energy recovery, and reuse
+             divert waste from landfill. Disposal remains the
+            outcome for everything that is not recovered.
+          </p>
+        </article>
+      </div>
+
+      <!-- Stacked Area: Fate -->
+      <div class="chart-block">
+        <h3 class="chart-title">Recovery has grown, but disposal remains substantial</h3>
+        <p class="chart-takeaway">
+          This stacked area chart shows how Australia&rsquo;s waste has been
+          split between recycling, energy recovery, reuse, and disposal over
+          time. It shows the overall system direction, while still making
+          clear that disposal remains a major pathway.
+        </p>
+        <p class="chart-note">
+          <em>How to read:</em> Stack height shows total waste generated.
+          Colour shows where the waste ended up. Small pathways such as
+          waste reuse may appear as thin bands because the chart uses
+          million tonnes.
+        </p>
+        <aside class="trend-info" aria-label="How to read this chart">
+          <p><strong>What:</strong> Each coloured area shows one final waste fate over time.</p>
+          <p><strong>Why:</strong> The chart shows whether recovery growth is reducing disposal or growing alongside total waste generation.</p>
+          <p><strong>How to read:</strong> Stack height shows total waste generated. Colour shows where the waste ended up. Use the fate controls to highlight one pathway. Hover over the chart to see exact values for each year.</p>
+          <p><strong>Careful:</strong> Small pathways such as waste reuse are difficult to see on an absolute million-tonne scale. When &ldquo;Waste reuse&rdquo; is selected, use the existing highlight overlay to read its trend more clearly.</p>
+        </aside>
+        <div
+          class="state-pills"
+          id="fate-pills"
+          role="group"
+          aria-label="Waste fate focus controls"
+        >
+          <button type="button" class="state-pill state-pill-all is-active" data-fate="Show all" aria-pressed="true">Show all</button>
+          <span class="pill-row-label" aria-hidden="true">Highlight:</span>
+          <button type="button" class="state-pill" data-fate="Recycling" aria-pressed="false"><span class="state-pill-swatch" style="background:#2d7d46"></span>Recycling</button>
+          <button type="button" class="state-pill" data-fate="Energy recovery" aria-pressed="false"><span class="state-pill-swatch" style="background:#7fbf6a"></span>Energy recovery</button>
+          <button type="button" class="state-pill" data-fate="Waste reuse" aria-pressed="false"><span class="state-pill-swatch" style="background:#8cc5e3"></span>Waste reuse</button>
+          <button type="button" class="state-pill" data-fate="Disposal" aria-pressed="false"><span class="state-pill-swatch" style="background:#a94442"></span>Disposal</button>
+        </div>
+        <div
+          id="stacked-area-fate"
+          class="chart-container"
+          aria-label="Stacked area chart of Australia's waste fate by financial year, 2006-07 to 2022-23. The pill row above the chart highlights one fate at a time; selecting a fate also draws its absolute trend as a line overlay so smaller pathways stay visible."
+        >
+          <p class="chart-loading">Loading chart&hellip;</p>
+        </div>
+        <p class="annotation">
+          Waste reuse is much smaller than recycling and disposal, so it
+          appears as a thin band on the absolute scale. Select &lsquo;Waste
+          reuse&rsquo; to see its trend as a line overlay.
+        </p>
+        <p class="annotation">
+          <strong>Key takeaway:</strong> Recycling is the dominant recovery
+          pathway, while disposal remains large. Waste reuse is much smaller
+          and needs highlighting to be readable.
+        </p>
+        <p class="chart-meta">
+          Source: National Waste and Resource Recovery Database 2024.
+          Values are shown in million tonnes.
+        </p>
+      </div>
+
+      <!-- Waste Flow: Source -> Fate -->
+      <div class="chart-block">
+        <h3 class="chart-title">Different source streams lead to different outcomes</h3>
+        <p class="chart-takeaway">
+          This chart connects where waste comes from with where it ends up.
+          Construction and demolition, commercial and industrial, and
+          municipal waste do not follow the same recovery and disposal
+          patterns.
+        </p>
+        <p class="chart-note">
+          <em>How to read:</em> Bar length shows total waste generated by
+          each source stream. Colour shows final fate: disposal, recycling,
+          energy recovery, or reuse.
+        </p>
+        <p class="chart-note">
+          <strong>C&amp;D</strong> = construction and demolition;
+          <strong>C&amp;I</strong> = commercial and industrial;
+          <strong>MSW</strong> = municipal solid waste.
+        </p>
+        <aside class="trend-info" aria-label="How to read this chart">
+          <p><strong>What:</strong> Each horizontal bar shows one source stream split by final fate.</p>
+          <p><strong>Why:</strong> This shows whether different waste sources mainly end up recovered or disposed.</p>
+          <p><strong>How to read:</strong> Bar length shows total waste generated by each source stream. Colour shows final fate: disposal, recycling, energy recovery, or reuse. Use the source and fate controls to focus on one part of the flow. Hover over a segment for exact values.</p>
+          <p><strong>Careful:</strong> This chart uses absolute tonnes, so larger source streams may dominate visually. Compare both total bar length and the internal colour split.</p>
+        </aside>
+        <div
+          class="state-pills"
+          id="waste-flow-source-pills"
+          role="group"
+          aria-label="Source stream focus controls"
+        >
+          <span class="pill-row-label" aria-hidden="true">Source:</span>
+          <button type="button" class="state-pill state-pill-all is-active" data-source="Show all" aria-pressed="true">Show all sources</button>
+          <button type="button" class="state-pill" data-source="C&amp;D" aria-pressed="false">C&amp;D</button>
+          <button type="button" class="state-pill" data-source="C&amp;I" aria-pressed="false">C&amp;I</button>
+          <button type="button" class="state-pill" data-source="MSW" aria-pressed="false">MSW</button>
+        </div>
+        <div
+          class="state-pills"
+          id="waste-flow-fate-pills"
+          role="group"
+          aria-label="Fate focus controls"
+        >
+          <span class="pill-row-label" aria-hidden="true">Fate:</span>
+          <button type="button" class="state-pill state-pill-all is-active" data-fate="Show all" aria-pressed="true">Show all fates</button>
+          <button type="button" class="state-pill" data-fate="Disposal" aria-pressed="false"><span class="state-pill-swatch" style="background:#a94442"></span>Disposal</button>
+          <button type="button" class="state-pill" data-fate="Recycling" aria-pressed="false"><span class="state-pill-swatch" style="background:#2d7d46"></span>Recycling</button>
+          <button type="button" class="state-pill" data-fate="Energy recovery" aria-pressed="false"><span class="state-pill-swatch" style="background:#7fbf6a"></span>Energy recovery</button>
+          <button type="button" class="state-pill" data-fate="Waste reuse" aria-pressed="false"><span class="state-pill-swatch" style="background:#8cc5e3"></span>Waste reuse</button>
+        </div>
+        <div
+          id="waste-flow"
+          class="chart-container"
+          aria-label="Horizontal stacked bar chart of waste generated by source stream (C&D, C&I, MSW), coloured by final fate (disposal, recycling, energy recovery, reuse), 2022-23. The pill rows above the chart focus a source row, a fate segment, or the intersection."
+        >
+          <p class="chart-loading">Loading chart&hellip;</p>
+        </div>
+        <p class="annotation">
+          <strong>Key takeaway:</strong> Construction and demolition waste
+          contributes heavily to recycling, while commercial, industrial,
+          and municipal waste still send large amounts to disposal.
+        </p>
+        <p class="chart-meta">
+          Source: National Waste and Resource Recovery Database 2024.
+          Values are for 2022/23.
+        </p>
+      </div>
+
+    </section>
+
+    <!-- ============================================================
+         SECTION 5: WHO IS IMPROVING?
+         Edit the paragraph below to add narrative text.
+         ============================================================ -->
+    <section id="section-improving" class="story-section">
+      <p class="eyebrow">Recovery Progress</p>
+      <h2 class="section-heading">Who Is Improving?</h2>
+      <p class="section-intro">
+        Recovery rates show whether waste is being diverted away from
+        disposal into recycling, reuse, or energy recovery. The next two
+        charts compare state performance over time: first by relative
+        ranking, then by actual recovery-rate change.
+      </p>
+
+      <!-- Bump chart: state recovery-rate rankings across years -->
+      <div class="chart-block">
+        <h3 class="chart-title">Recovery performance has not improved evenly</h3>
+        <p class="chart-takeaway">
+          This bump chart tracks how each state or territory moved up or
+          down the recovery-rate ranking over time. It focuses on relative
+          performance, showing whether jurisdictions are leading, catching
+          up, or falling behind.
+        </p>
+        <p class="chart-note">
+          <em>How to read:</em> Rank 1 means the highest recovery rate in
+          that year. Lines moving upward indicate improved relative ranking,
+          while lines moving downward indicate falling behind other states.
+        </p>
+        <aside class="trend-info" aria-label="How to read this chart">
+          <p><strong>What:</strong> Each line shows one state or territory&rsquo;s recovery-rate rank over time.</p>
+          <p><strong>Why:</strong> Rankings show relative performance, not just whether a state improved in absolute terms.</p>
+          <p><strong>How to read:</strong> Rank 1 is the highest recovery rate in that year. Lines moving upward indicate improved relative ranking; lines moving downward indicate falling behind other states. Use the controls to highlight one jurisdiction.</p>
+          <p><strong>Careful:</strong> A state can improve its actual recovery rate but still fall in rank if other states improve faster.</p>
+        </aside>
+        <div
+          class="state-pills"
+          id="bump-state-pills"
+          role="group"
+          aria-label="State and territory focus controls for the bump chart"
+        >
+          <button type="button" class="state-pill state-pill-all is-active" data-action="show-all" aria-pressed="true">Show all</button>
+          <span class="pill-row-label" aria-hidden="true">Highlight:</span>
+          <button type="button" class="state-pill" data-state="SA"  aria-pressed="false"><span class="state-pill-swatch" style="background:#54a24b"></span>SA</button>
+          <button type="button" class="state-pill" data-state="ACT" aria-pressed="false"><span class="state-pill-swatch" style="background:#4c78a8"></span>ACT</button>
+          <button type="button" class="state-pill" data-state="Vic" aria-pressed="false"><span class="state-pill-swatch" style="background:#b279a2"></span>Vic</button>
+          <button type="button" class="state-pill" data-state="NSW" aria-pressed="false"><span class="state-pill-swatch" style="background:#f58518"></span>NSW</button>
+          <button type="button" class="state-pill" data-state="WA"  aria-pressed="false"><span class="state-pill-swatch" style="background:#ff9da6"></span>WA</button>
+          <button type="button" class="state-pill" data-state="Qld" aria-pressed="false"><span class="state-pill-swatch" style="background:#72b7b2"></span>Qld</button>
+          <button type="button" class="state-pill" data-state="Tas" aria-pressed="false"><span class="state-pill-swatch" style="background:#eeca3b"></span>Tas</button>
+          <button type="button" class="state-pill" data-state="NT"  aria-pressed="false"><span class="state-pill-swatch" style="background:#e45756"></span>NT</button>
+        </div>
+        <div
+          id="state-recovery-bump-chart"
+          class="chart-container bump-chart"
+          aria-label="Bump chart of recovery-rate rankings for the eight Australian states and territories from 2006-07 to 2022-23. Rank 1 is at the top. The pill row above the chart focuses one or more jurisdictions; other lines fade but keep their colour."
+        >
+          <p class="chart-loading">Loading chart&hellip;</p>
+        </div>
+        <p class="annotation">
+          <strong>Key takeaway:</strong> South Australia remains a strong
+          performer, while lower-ranked jurisdictions show that recovery
+          progress has been uneven. The Northern Territory has stayed at
+          the bottom throughout the period.
+        </p>
+        <p class="chart-meta">
+          Source: National Waste and Resource Recovery Database 2024. Ranking is
+          based on recovery rate by state/territory for each financial year.
+        </p>
+      </div>
+
+      <!-- Recovery Dumbbell -->
+      <div class="chart-block">
+        <h3 class="chart-title">Most states improved, but progress was uneven</h3>
+        <p class="chart-takeaway">
+          This dumbbell chart compares recovery rates in 2016/17 and
+          2022/23. Unlike a simple ranking, it shows both the starting
+          point and the latest rate, making it easier to see whether large
+          improvements came from a low base.
+        </p>
+        <p class="chart-note">
+          <em>How to read:</em> Rows are sorted by the latest recovery rate.
+          Rightward movement means a higher recovery rate in 2022/23;
+          negative change means the rate fell.
+        </p>
+        <aside class="trend-info" aria-label="How to read this chart">
+          <p><strong>What:</strong> Each row compares one state or territory&rsquo;s recovery rate in 2016/17 and 2022/23.</p>
+          <p><strong>Why:</strong> This chart shows both the size of change and the latest performance level.</p>
+          <p><strong>How to read:</strong> The first dot shows 2016/17, the second dot shows 2022/23, and the number on the right shows the percentage-point change. Rows are sorted by the latest recovery rate.</p>
+          <p><strong>Careful:</strong> Large improvement does not always mean best current performance. A jurisdiction can improve strongly but still remain below others.</p>
+        </aside>
+        <div
+          class="state-pills"
+          id="dumbbell-state-pills"
+          role="group"
+          aria-label="State and territory focus controls for the dumbbell chart"
+        >
+          <button type="button" class="state-pill state-pill-all is-active" data-state="Show all" aria-pressed="true">Show all</button>
+          <span class="pill-row-label" aria-hidden="true">Highlight:</span>
+          <button type="button" class="state-pill" data-state="SA"  aria-pressed="false">SA</button>
+          <button type="button" class="state-pill" data-state="NSW" aria-pressed="false">NSW</button>
+          <button type="button" class="state-pill" data-state="ACT" aria-pressed="false">ACT</button>
+          <button type="button" class="state-pill" data-state="WA"  aria-pressed="false">WA</button>
+          <button type="button" class="state-pill" data-state="Vic" aria-pressed="false">Vic</button>
+          <button type="button" class="state-pill" data-state="Tas" aria-pressed="false">Tas</button>
+          <button type="button" class="state-pill" data-state="Qld" aria-pressed="false">Qld</button>
+          <button type="button" class="state-pill" data-state="NT"  aria-pressed="false">NT</button>
+        </div>
+        <div
+          id="recovery-dumbbell"
+          class="chart-container"
+          aria-label="Dumbbell chart of recovery-rate change by state or territory from 2016-17 to 2022-23. Light dot is 2016-17, dark dot is 2022-23, number on the right is the percentage-point change. The pill row above the chart focuses one jurisdiction; other rows fade but stay visible."
+        >
+          <p class="chart-loading">Loading chart&hellip;</p>
+        </div>
+        <p class="annotation">
+          <strong>Key takeaway:</strong> Queensland and the Northern
+          Territory show large improvements, but South Australia remains
+          one of the strongest performers overall. Western Australia
+          slightly declined between the two selected years.
+        </p>
+        <p class="chart-meta">
+          Source: National Waste and Resource Recovery Database 2024.
+          Change is measured in percentage points between 2016/17 and
+          2022/23.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         CONCLUSION
+         ============================================================ -->
+    <section id="section-conclusion" class="story-section--dark">
+      <p class="eyebrow">Final Takeaway</p>
+      <h2 class="section-heading">The national picture is positive, but the deeper story is uneven</h2>
+      <p class="section-intro">
+        Australia recovers more waste than it disposes of, but the system is
+        uneven. Waste pressure differs by state, recovery depends strongly
+        on material type, and some source streams still send large amounts
+        to disposal. The clearest opportunities are not only to raise
+        recovery overall, but to target low-recovery materials, reduce
+        avoidable waste generation, and focus on jurisdictions where
+        improvement remains limited.
+      </p>
+
+      <div class="takeaway-grid">
+        <article class="takeaway-card">
+          <span class="icon-badge" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"/><path d="m14 16-3 3 3 3"/><path d="M8.293 13.596 7.196 9.5 3.1 10.598"/><path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"/><path d="m13.378 9.633 4.096 1.098 1.097-4.096"/></svg>
+          </span>
+          <span class="takeaway-label">Recovery rate</span>
+          <span class="takeaway-stat">66%</span>
+          <p class="takeaway-text">
+            Two-thirds of Australia&rsquo;s 75.6&nbsp;Mt of waste was
+            recovered in 2022/23  but disposal still topped
+            25&nbsp;Mt.
+          </p>
+        </article>
+
+        <article class="takeaway-card">
+          <span class="icon-badge" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+          </span>
+          <span class="takeaway-label">Plastics recovery</span>
+          <span class="takeaway-stat">12%</span>
+          <p class="takeaway-text">
+            Plastics and textiles stay stubbornly low-recovery across most
+            states, even as construction streams approach 84% recovery.
+          </p>
+        </article>
+
+        <article class="takeaway-card">
+          <span class="icon-badge" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          <span class="takeaway-label">State leader</span>
+          <span class="takeaway-stat">SA</span>
+          <p class="takeaway-text">
+            South Australia has held the highest recovery rate every year
+            in the series; the Northern Territory has stayed at the bottom.
+          </p>
+        </article>
+      </div>
+
+      <div class="takeaway-image">
+        <figure>
+          <img
+            src="assets/images/volunteers-recycling.jpg"
+            alt="Volunteers sorting recyclable materials at a community collection event."
+            loading="lazy"
+          >
+        </figure>
+        <p class="takeaway-image-text">
+          Beyond the numbers, recovery depends on collection systems,
+          consumer behaviour, and material design. The data story sets the
+          baseline; the work continues at every kerb, sorting line, and
+          policy decision.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 6: METHOD AND SOURCES
+         ============================================================ -->
+    <section id="section-sources" class="story-section sources-section">
+      <p class="eyebrow">Methods &amp; Sources</p>
+      <h2 class="section-heading">Methods and data notes</h2>
+
+      <p class="section-intro">
+        The visualisation uses cleaned waste data from the National Waste
+        Report 2024 and supporting population data to create comparable
+        indicators across years, states, materials, and waste pathways.
+        Derived measures include waste per person, recovery rate, disposal
+        share, material share, and recovery-rate change over time.
+      </p>
+
+      <p class="annotation">
+        <strong>How to read the measures:</strong> Per-person values are
+        used to compare states more fairly. Recovery rates show the share
+        of waste diverted from disposal. Percentage-point change compares
+        recovery performance between selected years.
+      </p>
+
+      <h3>Data Sources</h3>
+      <ul>
+        <li>
+          <strong>Main waste data:</strong>
+          <a href="https://researchdata.edu.au/national-waste-resource-database-2024/3441132"
+             target="_blank" rel="noopener noreferrer">
+            National Waste and Resource Recovery Database 2024
+          </a>
+           Australian Department of Climate Change, Energy, the
+          Environment and Water.
+        </li>
+        <li>
+          <strong>Population data:</strong>
+          <a href="https://www.abs.gov.au/statistics/people/population/national-state-and-territory-population/latest-release"
+             target="_blank" rel="noopener noreferrer">
+            ABS National, State and Territory Population
+          </a>
+           Estimated Resident Population data, used to calculate
+          per-capita waste figures.
+        </li>
+        <li>
+          <strong>Map boundaries:</strong>
+          <a href="https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs-edition-3/jul2021-jun2026/access-and-downloads/digital-boundary-files"
+             target="_blank" rel="noopener noreferrer">
+            ABS Australian Statistical Geography Standard (ASGS) Edition 3
+          </a>
+           Digital boundary files for state and territory
+          boundaries.
+        </li>
+      </ul>
+
+      <h3>Derived Fields</h3>
+      <ul>
+        <li>Waste per capita (tonnes per person)</li>
+        <li>Recovery rate (%)</li>
+        <li>Landfill share (%)</li>
+        <li>Material share of total waste (%)</li>
+        <li>Change in recovery rate over time (percentage points)</li>
+      </ul>
+
+      <h3>Data Cleaning Notes</h3>
+      <p>
+        Raw data was cleaned and reshaped into tidy CSV files suitable for
+        Vega-Lite. Rows with missing or suppressed values were excluded.
+        State and territory names were standardised to match the map
+        boundary file.
+      </p>
+
+      <h3>Map Projection</h3>
+      <p>
+        The map uses a conic equal-area projection centred on Australia to
+        reduce area distortion across the continent.
+      </p>
+
+      <h3>Tools</h3>
+      <p>
+        Visualisations were built with
+        <a href="https://vega.github.io/vega-lite/" target="_blank" rel="noopener">Vega-Lite v5</a>
+        and embedded using
+        <a href="https://github.com/vega/vega-embed" target="_blank" rel="noopener">vega-embed</a>.
+        Typography uses
+        <a href="https://fonts.google.com/specimen/Inter" target="_blank" rel="noopener">Inter</a>
+        via Google Fonts.
+      </p>
+
+      <h3>Image, icon and design credits</h3>
+      <div class="credits-grid">
+        <div>
+          <h4>Image credits</h4>
+          <ul>
+            <li>
+              Pawel Czerwinski. &ldquo;Four assorted-color trash bins beside gray wall.&rdquo;
+              <a href="https://unsplash.com/photos/four-assorted-color-trash-bins-beside-gray-wall-RkIsyD_AVvc"
+                 target="_blank" rel="noopener noreferrer">Unsplash</a>.
+              Licence:
+              <a href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer">Unsplash Licence</a>.
+            </li>
+            <li>
+              Evgeny Karchevsky. &ldquo;Crushed assorted beverage cans lot.&rdquo;
+              <a href="https://unsplash.com/photos/crushed-assorted-beverage-cans-lot-k1tUxfs8JYY"
+                 target="_blank" rel="noopener noreferrer">Unsplash</a>.
+              Licence:
+              <a href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer">Unsplash Licence</a>.
+            </li>
+            <li>
+              cottonbro studio. &ldquo;Volunteers collecting recyclable materials.&rdquo;
+              <a href="https://www.pexels.com/photo/volunteers-collecting-recyclable-materials-6591157/"
+                 target="_blank" rel="noopener noreferrer">Pexels</a>.
+              Licence:
+              <a href="https://www.pexels.com/license/" target="_blank" rel="noopener noreferrer">Pexels Licence</a>.
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h4>Icon credits</h4>
+          <ul>
+            <li>
+              <a href="https://lucide.dev/icons/" target="_blank" rel="noopener noreferrer">Lucide Icons</a>
+               line-icon system used throughout the page.
+              Licence:
+              <a href="https://lucide.dev/license" target="_blank" rel="noopener noreferrer">ISC Licence</a>.
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h4>Design inspiration</h4>
+          <ul>
+            <li>
+              Sheikh Attabur. &ldquo;Recycling Website UI/UX.&rdquo;
+              <a href="https://dribbble.com/shots/26277524-Recycling-Website-UI-UX"
+                 target="_blank" rel="noopener noreferrer">Dribbble</a>
+               visual direction for the eco-corporate palette,
+              typography rhythm, and card system. Not copied
+              pixel-for-pixel.
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="chart-meta" style="margin-top:18px;">
+        Unsplash images are free for commercial and non-commercial use with
+        no permission required (attribution appreciated). Pexels images are
+        free to use; attribution is not required but is provided here.
+        Lucide icons are released under the ISC Licence.
+      </p>
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+       FOOTER
+       ============================================================ -->
+  <footer class="site-footer">
+    <div class="container site-footer-inner">
+      <div class="site-footer-brand">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"/><path d="m14 16-3 3 3 3"/><path d="M8.293 13.596 7.196 9.5 3.1 10.598"/><path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"/><path d="m13.378 9.633 4.096 1.098 1.097-4.096"/></svg>
+        <div>
+          <p class="site-footer-title">Where Does Australia&rsquo;s Waste Actually Go?</p>
+          <p class="site-footer-meta">FIT2179 Data Visualisation 2 &middot; Monash University &middot; 2026</p>
+        </div>
+      </div>
+      <div class="site-footer-side">
+        <p class="site-footer-credit">Created by Noah Zhong</p>
+        <a href="#" class="site-footer-top" aria-label="Back to top">
+          Back to top
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JavaScript: charts helper then main -->
+  <script src="js/charts.js"></script>
+  <script src="js/main.js"></script>
+
+</body>
+</html>

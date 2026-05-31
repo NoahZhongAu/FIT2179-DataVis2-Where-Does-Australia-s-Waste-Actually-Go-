@@ -1,0 +1,81 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "10x10 waffle / ISOTYPE chart of recovered vs disposed waste in Australia, 2022-23. Reads pre-built grid cells from data/waffle_recovery_disposal_2022_23.csv. Legend-bound point selection focuses one category at a time.",
+  "width": 360,
+  "height": 360,
+  "padding": {"left": 6, "right": 6, "top": 6, "bottom": 6},
+  "data": {
+    "url": "data/waffle_recovery_disposal_2022_23.csv",
+    "format": {"type": "csv"}
+  },
+  "title": null,
+  "transform": [
+    {"calculate": "format(datum.tonnes_million, '.1f') + ' Mt'", "as": "amount_label"},
+    {"calculate": "datum.percent + '%'", "as": "share_label"}
+  ],
+  "params": [
+    {
+      "name": "focus_cat",
+      "select": {
+        "type": "point",
+        "fields": ["category"],
+        "on": "click",
+        "clear": "dblclick"
+      },
+      "bind": "legend"
+    }
+  ],
+  "mark": {
+    "type": "square",
+    "size": 900,
+    "cornerRadius": 2,
+    "stroke": "#ffffff",
+    "strokeWidth": 1.5
+  },
+  "encoding": {
+    "x": {
+      "field": "column",
+      "type": "ordinal",
+      "axis": null,
+      "scale": {"padding": 0.5}
+    },
+    "y": {
+      "field": "row",
+      "type": "ordinal",
+      "axis": null,
+      "sort": "ascending",
+      "scale": {"padding": 0.5}
+    },
+    "color": {
+      "field": "category",
+      "type": "nominal",
+      "title": null,
+      "scale": {
+        "domain": ["Recovered", "Disposed"],
+        "range": ["#2d7d46", "#a8553f"]
+      },
+      "legend": {
+        "orient": "bottom",
+        "direction": "horizontal",
+        "symbolType": "square",
+        "symbolSize": 140,
+        "labelFontSize": 12,
+        "padding": 6
+      }
+    },
+    "opacity": {
+      "condition": {"param": "focus_cat", "value": 1, "empty": true},
+      "value": 0.22
+    },
+    "tooltip": [
+      {"field": "category", "type": "nominal", "title": "Category"},
+      {"field": "share_label", "type": "nominal", "title": "Share"},
+      {"field": "amount_label", "type": "nominal", "title": "Amount"},
+      {"field": "label", "type": "nominal", "title": "Summary"}
+    ]
+  },
+  "config": {
+    "view": {"stroke": null},
+    "background": "transparent"
+  }
+}

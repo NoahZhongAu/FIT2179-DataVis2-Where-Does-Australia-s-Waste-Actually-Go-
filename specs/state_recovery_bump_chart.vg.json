@@ -1,0 +1,155 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "Bump chart of state/territory recovery-rate rankings from 2006-07 to 2022-23. Rank 1 = highest recovery rate in that financial year. A pill row above the chart focuses one or more jurisdictions; the others fade but keep their colour.",
+  "width": "container",
+  "height": 420,
+  "padding": {"top": 10, "right": 110, "bottom": 8, "left": 8},
+  "data": {
+    "url": "data/state_recovery_rank_by_year.csv",
+    "format": {"type": "csv"}
+  },
+  "transform": [
+    {"calculate": "format(datum.recovery_rate * 100, '.1f') + '%'", "as": "recovery_label"},
+    {"calculate": "isValid(datum.generated_tonnes) ? format(datum.generated_tonnes / 1000000, '.2f') + ' Mt' : '—'", "as": "generated_label"},
+    {"calculate": "isValid(datum.recovered_tonnes) ? format(datum.recovered_tonnes / 1000000, '.2f') + ' Mt' : '—'", "as": "recovered_label"}
+  ],
+  "params": [
+    {"name": "focus_set", "value": []},
+    {"name": "show_all", "value": true}
+  ],
+  "encoding": {
+    "x": {
+      "field": "financial_year",
+      "type": "ordinal",
+      "sort": {"field": "fy_start"},
+      "title": null,
+      "axis": {
+        "labelAngle": -35,
+        "labelFontSize": 11,
+        "labelPadding": 6,
+        "domain": false,
+        "ticks": false,
+        "grid": false
+      }
+    },
+    "y": {
+      "field": "recovery_rank",
+      "type": "ordinal",
+      "title": "Recovery-rate rank",
+      "sort": "ascending",
+      "axis": {
+        "labelFontSize": 11,
+        "titleFontSize": 11,
+        "titlePadding": 8,
+        "tickMinStep": 1,
+        "grid": false
+      }
+    },
+    "color": {
+      "field": "state_full",
+      "type": "nominal",
+      "title": "State / Territory",
+      "scale": {
+        "domain": [
+          "Australian Capital Territory",
+          "New South Wales",
+          "Northern Territory",
+          "Queensland",
+          "South Australia",
+          "Tasmania",
+          "Victoria",
+          "Western Australia"
+        ],
+        "range": [
+          "#4c78a8",
+          "#f58518",
+          "#e45756",
+          "#72b7b2",
+          "#54a24b",
+          "#eeca3b",
+          "#b279a2",
+          "#ff9da6"
+        ]
+      },
+      "legend": null
+    }
+  },
+  "layer": [
+    {
+      "mark": {
+        "type": "line",
+        "interpolate": "monotone"
+      },
+      "encoding": {
+        "detail": {"field": "state_full", "type": "nominal"},
+        "order": {"field": "fy_start", "type": "quantitative"},
+        "opacity": {
+          "condition": [
+            {"test": "show_all", "value": 0.85},
+            {"test": "length(focus_set) > 0 && indexof(focus_set, datum.jurisdiction) >= 0", "value": 1.0}
+          ],
+          "value": 0.15
+        },
+        "strokeWidth": {
+          "condition": [
+            {"test": "show_all", "value": 2.5},
+            {"test": "length(focus_set) > 0 && indexof(focus_set, datum.jurisdiction) >= 0", "value": 4.0}
+          ],
+          "value": 1.5
+        }
+      }
+    },
+    {
+      "mark": {
+        "type": "point",
+        "filled": true,
+        "size": 70,
+        "stroke": "#ffffff",
+        "strokeWidth": 1
+      },
+      "encoding": {
+        "opacity": {
+          "condition": [
+            {"test": "show_all", "value": 0.95},
+            {"test": "length(focus_set) > 0 && indexof(focus_set, datum.jurisdiction) >= 0", "value": 1.0}
+          ],
+          "value": 0.18
+        },
+        "tooltip": [
+          {"field": "state_full", "type": "nominal", "title": "State / Territory"},
+          {"field": "financial_year", "type": "nominal", "title": "Financial year"},
+          {"field": "recovery_rank", "type": "quantitative", "title": "Rank"},
+          {"field": "recovery_label", "type": "nominal", "title": "Recovery rate"},
+          {"field": "generated_label", "type": "nominal", "title": "Generated waste"},
+          {"field": "recovered_label", "type": "nominal", "title": "Recovered waste"}
+        ]
+      }
+    },
+    {
+      "transform": [{"filter": "datum.financial_year === '2022–23'"}],
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "middle",
+        "dx": 8,
+        "fontSize": 11,
+        "fontWeight": 500
+      },
+      "encoding": {
+        "text": {"field": "jurisdiction", "type": "nominal"},
+        "opacity": {
+          "condition": [
+            {"test": "show_all", "value": 1.0},
+            {"test": "length(focus_set) > 0 && indexof(focus_set, datum.jurisdiction) >= 0", "value": 1.0}
+          ],
+          "value": 0.25
+        }
+      }
+    }
+  ],
+  "config": {
+    "view": {"stroke": null},
+    "axis": {"labelColor": "#2c2c2c", "titleColor": "#2c2c2c"},
+    "background": "transparent"
+  }
+}

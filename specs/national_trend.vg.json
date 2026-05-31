@@ -1,0 +1,130 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "Australian waste generation over time, with a compact brush below the focus chart for zooming into a year range.",
+  "data": {
+    "url": "data/waste_kpi_by_year.csv",
+    "format": {"type": "csv"}
+  },
+  "transform": [
+    {"calculate": "format(datum.generated_million_tonnes, '.1f') + ' Mt'", "as": "generated_label"},
+    {"calculate": "format(datum.recovered_million_tonnes, '.1f') + ' Mt'", "as": "recovered_label"},
+    {"calculate": "format(datum.disposal_million_tonnes, '.1f') + ' Mt'", "as": "disposed_label"},
+    {"calculate": "format(datum.recovery_rate * 100, '.0f') + '%'", "as": "recovery_rate_label"}
+  ],
+  "vconcat": [
+    {
+      "width": "container",
+      "height": 340,
+      "transform": [{"filter": {"param": "year_brush"}}],
+      "layer": [
+        {
+          "mark": {
+            "type": "line",
+            "point": {"filled": true, "size": 55, "stroke": "#ffffff", "strokeWidth": 1, "fill": "#2d7d46"},
+            "strokeWidth": 2.5,
+            "color": "#2d7d46",
+            "interpolate": "monotone"
+          },
+          "encoding": {
+            "x": {
+              "field": "financial_year",
+              "type": "ordinal",
+              "sort": {"field": "fy_start", "order": "ascending"},
+              "title": null,
+              "axis": {
+                "labelAngle": -35,
+                "labelFontSize": 11,
+                "labelPadding": 4,
+                "domain": false,
+                "ticks": false,
+                "grid": false
+              }
+            },
+            "y": {
+              "field": "generated_million_tonnes",
+              "type": "quantitative",
+              "title": "Waste generated (Mt)",
+              "scale": {"zero": false, "nice": true},
+              "axis": {"format": ".0f", "grid": true, "tickCount": 6}
+            },
+            "tooltip": [
+              {"field": "financial_year", "type": "nominal", "title": "Year"},
+              {"field": "generated_label", "type": "nominal", "title": "Generated"},
+              {"field": "recovered_label", "type": "nominal", "title": "Recovered"},
+              {"field": "disposed_label", "type": "nominal", "title": "Disposed"},
+              {"field": "recovery_rate_label", "type": "nominal", "title": "Recovery rate"}
+            ]
+          }
+        },
+        {
+          "transform": [{"filter": "datum.financial_year === '2022–23'"}],
+          "mark": {
+            "type": "text",
+            "align": "right",
+            "baseline": "bottom",
+            "dx": -8,
+            "dy": -10,
+            "fontSize": 12,
+            "fontWeight": "bold",
+            "color": "#1b3a26"
+          },
+          "encoding": {
+            "x": {
+              "field": "financial_year",
+              "type": "ordinal",
+              "sort": {"field": "fy_start", "order": "ascending"}
+            },
+            "y": {
+              "field": "generated_million_tonnes",
+              "type": "quantitative"
+            },
+            "text": {"value": "75.6 Mt in 2022–23"}
+          }
+        }
+      ]
+    },
+    {
+      "width": "container",
+      "height": 70,
+      "title": {
+        "text": "Drag across this bar to zoom the chart above to a year range",
+        "fontSize": 10,
+        "fontWeight": "normal",
+        "color": "#6b6b6b",
+        "anchor": "start"
+      },
+      "params": [
+        {
+          "name": "year_brush",
+          "select": {"type": "interval", "encodings": ["x"]}
+        }
+      ],
+      "mark": {
+        "type": "area",
+        "color": "#cfd9d3",
+        "interpolate": "monotone",
+        "line": {"color": "#6b7a72", "strokeWidth": 1.2}
+      },
+      "encoding": {
+        "x": {
+          "field": "fy_start",
+          "type": "quantitative",
+          "title": null,
+          "scale": {"domain": [2006, 2023]},
+          "axis": {"format": "d", "labelFontSize": 10, "tickCount": 6, "grid": false}
+        },
+        "y": {
+          "field": "generated_million_tonnes",
+          "type": "quantitative",
+          "title": null,
+          "axis": null
+        }
+      }
+    }
+  ],
+  "config": {
+    "view": {"stroke": null},
+    "axis": {"labelColor": "#2c2c2c", "titleColor": "#2c2c2c"},
+    "background": "transparent"
+  }
+}

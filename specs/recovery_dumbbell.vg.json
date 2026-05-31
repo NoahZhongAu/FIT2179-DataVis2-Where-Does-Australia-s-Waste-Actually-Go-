@@ -1,0 +1,194 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "Dumbbell chart comparing state/territory recovery rates between 2016-17 and 2022-23. Number to the right of each dumbbell is the change in percentage points. A pill row above the chart focuses one jurisdiction; other rows fade but stay visible.",
+  "width": "container",
+  "height": 380,
+  "padding": {"left": 8, "right": 80, "top": 8, "bottom": 8},
+  "data": {
+    "url": "data/waste_state_recovery_change_2016_17_to_2022_23.csv",
+    "format": {"type": "csv"}
+  },
+  "transform": [
+    {"calculate": "format(datum.recovery_rate_start * 100, '.1f') + '%'", "as": "start_label"},
+    {"calculate": "format(datum.recovery_rate_latest * 100, '.1f') + '%'", "as": "latest_label"},
+    {"calculate": "format(datum.recovery_rate_change_pct_points, '+.1f') + ' percentage points'", "as": "change_label"},
+    {"calculate": "isValid(datum.generated_tonnes_latest) ? format(datum.generated_tonnes_latest / 1000000, '.2f') + ' Mt' : '—'", "as": "generated_label"},
+    {
+      "fold": ["recovery_rate_start", "recovery_rate_latest"],
+      "as": ["rate_key", "recovery_rate"]
+    },
+    {
+      "calculate": "datum.rate_key === 'recovery_rate_start' ? datum.start_year : datum.latest_year",
+      "as": "period"
+    }
+  ],
+  "params": [
+    {"name": "focus_state", "value": "Show all"}
+  ],
+  "encoding": {
+    "y": {
+      "field": "state_full",
+      "type": "nominal",
+      "title": null,
+      "sort": [
+        "South Australia",
+        "New South Wales",
+        "Australian Capital Territory",
+        "Western Australia",
+        "Victoria",
+        "Tasmania",
+        "Queensland",
+        "Northern Territory"
+      ],
+      "axis": {"labelLimit": 220}
+    },
+    "x": {
+      "field": "recovery_rate",
+      "type": "quantitative",
+      "title": "Recovery rate",
+      "scale": {"domain": [0, 0.95]},
+      "axis": {"format": "%"}
+    }
+  },
+  "layer": [
+    {
+      "mark": {"type": "line", "color": "#b8afa3"},
+      "encoding": {
+        "detail": {"field": "state_full", "type": "nominal"},
+        "opacity": {
+          "condition": [
+            {"test": "focus_state === 'Show all'", "value": 0.85},
+            {"test": "datum.jurisdiction === focus_state", "value": 1.0}
+          ],
+          "value": 0.2
+        },
+        "strokeWidth": {
+          "condition": [
+            {"test": "focus_state === 'Show all'", "value": 2.5},
+            {"test": "datum.jurisdiction === focus_state", "value": 4.5}
+          ],
+          "value": 1.6
+        }
+      }
+    },
+    {
+      "mark": {"type": "point", "filled": true, "stroke": "#1b3a26", "strokeWidth": 0.6},
+      "encoding": {
+        "color": {
+          "field": "period",
+          "type": "nominal",
+          "title": "Year",
+          "scale": {
+            "domain": ["2016–17", "2022–23"],
+            "range": ["#bcd9b0", "#2d7d46"]
+          },
+          "legend": {"orient": "top"}
+        },
+        "size": {
+          "condition": [
+            {"test": "focus_state === 'Show all'", "value": 140},
+            {"test": "datum.jurisdiction === focus_state", "value": 220}
+          ],
+          "value": 95
+        },
+        "opacity": {
+          "condition": [
+            {"test": "focus_state === 'Show all'", "value": 0.95},
+            {"test": "datum.jurisdiction === focus_state", "value": 1.0}
+          ],
+          "value": 0.22
+        },
+        "tooltip": [
+          {"field": "state_full", "type": "nominal", "title": "State / Territory"},
+          {"field": "start_label", "type": "nominal", "title": "2016–17 recovery rate"},
+          {"field": "latest_label", "type": "nominal", "title": "2022–23 recovery rate"},
+          {"field": "change_label", "type": "nominal", "title": "Change"},
+          {"field": "generated_label", "type": "nominal", "title": "Generated waste 2022–23"}
+        ]
+      }
+    },
+    {
+      "transform": [
+        {"filter": "datum.rate_key === 'recovery_rate_latest'"},
+        {"calculate": "max(datum.recovery_rate_start, datum.recovery_rate_latest)", "as": "max_rate"}
+      ],
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "middle",
+        "dx": 10,
+        "fontSize": 10,
+        "fontWeight": 600,
+        "color": "#2c2c2c"
+      },
+      "encoding": {
+        "x": {"field": "max_rate", "type": "quantitative"},
+        "text": {"field": "recovery_rate_change_pct_points", "type": "quantitative", "format": "+.1f"},
+        "opacity": {
+          "condition": [
+            {"test": "focus_state === 'Show all'", "value": 1.0},
+            {"test": "datum.jurisdiction === focus_state", "value": 1.0}
+          ],
+          "value": 0.3
+        }
+      }
+    },
+    {
+      "transform": [
+        {"filter": "datum.state_full === 'Australian Capital Territory' && datum.rate_key === 'recovery_rate_latest'"},
+        {"calculate": "max(datum.recovery_rate_start, datum.recovery_rate_latest)", "as": "max_rate"}
+      ],
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "middle",
+        "dx": 38,
+        "fontSize": 10,
+        "fontStyle": "italic",
+        "color": "#2d7d46"
+      },
+      "encoding": {
+        "x": {"field": "max_rate", "type": "quantitative"},
+        "text": {"value": "Largest improvement"},
+        "opacity": {
+          "condition": {
+            "test": "focus_state === 'Show all' || focus_state === 'ACT'",
+            "value": 1.0
+          },
+          "value": 0.18
+        }
+      }
+    },
+    {
+      "transform": [
+        {"filter": "datum.state_full === 'South Australia' && datum.rate_key === 'recovery_rate_latest'"},
+        {"calculate": "max(datum.recovery_rate_start, datum.recovery_rate_latest)", "as": "max_rate"}
+      ],
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "middle",
+        "dx": 38,
+        "fontSize": 10,
+        "fontStyle": "italic",
+        "color": "#a94442"
+      },
+      "encoding": {
+        "x": {"field": "max_rate", "type": "quantitative"},
+        "text": {"value": "Slight decline"},
+        "opacity": {
+          "condition": {
+            "test": "focus_state === 'Show all' || focus_state === 'SA'",
+            "value": 1.0
+          },
+          "value": 0.18
+        }
+      }
+    }
+  ],
+  "config": {
+    "view": {"stroke": null},
+    "axis": {"labelColor": "#2c2c2c", "titleColor": "#2c2c2c"},
+    "background": "transparent"
+  }
+}

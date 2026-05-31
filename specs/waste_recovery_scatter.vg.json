@@ -1,0 +1,156 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "Per-person waste vs recovery rate for Australian states and territories, 2022-23. Dashed grey rules mark the national averages; click a point to focus on a jurisdiction.",
+  "width": "container",
+  "height": 380,
+  "data": {
+    "url": "data/waste_by_state_2022_23.csv",
+    "format": {"type": "csv"}
+  },
+  "transform": [
+    {"calculate": "format(datum.waste_tonnes_per_person, '.2f') + ' t/person'", "as": "per_person_label"},
+    {"calculate": "format(datum.generated_tonnes / 1000000, '.1f') + ' Mt'", "as": "generated_label"},
+    {"calculate": "format(datum.population / 1000000, '.1f') + ' million people'", "as": "population_label"},
+    {"calculate": "format(datum.recovery_rate * 100, '.1f') + '%'", "as": "recovery_label"},
+    {"calculate": "format(datum.landfill_or_disposal_share * 100, '.1f') + '%'", "as": "disposal_label"}
+  ],
+  "encoding": {
+    "x": {
+      "field": "waste_tonnes_per_person",
+      "type": "quantitative",
+      "title": "Waste generated per person (tonnes)",
+      "scale": {"zero": false, "nice": true},
+      "axis": {"format": ".1f"}
+    },
+    "y": {
+      "field": "recovery_rate",
+      "type": "quantitative",
+      "title": "Recovery rate",
+      "scale": {"domain": [0.2, 0.95]},
+      "axis": {"format": "%"}
+    }
+  },
+  "layer": [
+    {
+      "transform": [
+        {"aggregate": [{"op": "mean", "field": "waste_tonnes_per_person", "as": "avg_x"}]}
+      ],
+      "mark": {"type": "rule", "stroke": "#b8afa3", "strokeDash": [4, 3], "strokeWidth": 1},
+      "encoding": {
+        "x": {"field": "avg_x", "type": "quantitative"}
+      }
+    },
+    {
+      "transform": [
+        {"aggregate": [{"op": "mean", "field": "recovery_rate", "as": "avg_y"}]}
+      ],
+      "mark": {"type": "rule", "stroke": "#b8afa3", "strokeDash": [4, 3], "strokeWidth": 1},
+      "encoding": {
+        "y": {"field": "avg_y", "type": "quantitative"}
+      }
+    },
+    {
+      "params": [
+        {
+          "name": "focus_state",
+          "select": {
+            "type": "point",
+            "fields": ["state_full"],
+            "on": "click",
+            "clear": "dblclick"
+          }
+        }
+      ],
+      "mark": {
+        "type": "circle"
+      },
+      "encoding": {
+        "size": {
+          "field": "generated_tonnes",
+          "type": "quantitative",
+          "title": "Total generated (tonnes)",
+          "scale": {"range": [140, 1700]},
+          "legend": {"format": ".2s"}
+        },
+        "color": {
+          "field": "state_full",
+          "type": "nominal",
+          "title": "State / Territory",
+          "scale": {"scheme": "tableau10"},
+          "legend": {"orient": "right"}
+        },
+        "opacity": {
+          "condition": {"param": "focus_state", "value": 1, "empty": true},
+          "value": 0.3
+        },
+        "stroke": {
+          "condition": {"param": "focus_state", "value": "#1b3a26", "empty": false},
+          "value": "#1b3a26"
+        },
+        "strokeWidth": {
+          "condition": {"param": "focus_state", "value": 2.4, "empty": false},
+          "value": 0.6
+        },
+        "tooltip": [
+          {"field": "state_full", "type": "nominal", "title": "State / Territory"},
+          {"field": "per_person_label", "type": "nominal", "title": "Waste per person"},
+          {"field": "recovery_label", "type": "nominal", "title": "Recovery rate"},
+          {"field": "generated_label", "type": "nominal", "title": "Generated"},
+          {"field": "population_label", "type": "nominal", "title": "Population"},
+          {"field": "disposal_label", "type": "nominal", "title": "Disposal share"}
+        ]
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "middle",
+        "dx": 10,
+        "dy": -10,
+        "fontSize": 11,
+        "fontWeight": 500,
+        "color": "#2c2c2c"
+      },
+      "encoding": {
+        "text": {"field": "jurisdiction", "type": "nominal"},
+        "opacity": {
+          "condition": {"param": "focus_state", "value": 1, "empty": true},
+          "value": 0.35
+        }
+      }
+    },
+    {
+      "transform": [{"filter": "datum.state_full == 'South Australia'"}],
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "middle",
+        "dx": 10,
+        "dy": 14,
+        "fontSize": 11,
+        "fontStyle": "italic",
+        "color": "#2d7d46"
+      },
+      "encoding": {
+        "text": {"value": "Highest recovery rate"}
+      }
+    },
+    {
+      "transform": [{"filter": "datum.state_full == 'Northern Territory'"}],
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "middle",
+        "dx": 10,
+        "dy": 14,
+        "fontSize": 11,
+        "fontStyle": "italic",
+        "color": "#a94442"
+      },
+      "encoding": {
+        "text": {"value": "Lowest recovery rate"}
+      }
+    }
+  ]
+}

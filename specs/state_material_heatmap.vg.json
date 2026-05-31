@@ -1,0 +1,175 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "Recovery rate by Australian state/territory and material category, 2022-23. Missing state-material combinations are filled with a pale grey fill so viewers can distinguish 'no valid data' from a genuine 0% recovery. Hover or click a cell to focus one state-material combination; double-click clears the click selection.",
+  "width": "container",
+  "height": 420,
+  "padding": {"top": 8, "left": 8, "right": 12, "bottom": 8},
+  "data": {
+    "url": "data/waste_state_material_2022_23.csv",
+    "format": {"type": "csv"}
+  },
+  "transform": [
+    {
+      "impute": "recovery_rate",
+      "key": "category",
+      "keyvals": [
+        "Building and demolition materials",
+        "Organics",
+        "Ash",
+        "Hazardous wastes",
+        "Metals",
+        "Paper and cardboard",
+        "Plastics",
+        "Other materials",
+        "Glass",
+        "Textiles, leather and rubber (excl. tyres)"
+      ],
+      "groupby": ["state_full"],
+      "value": null
+    },
+    {"calculate": "isValid(datum.recovery_rate)", "as": "has_recovery"},
+    {"calculate": "isValid(datum.recovery_rate) ? format(datum.recovery_rate * 100, '.1f') + '%' : 'No valid recovery-rate data'", "as": "recovery_label"},
+    {"calculate": "isValid(datum.generated_tonnes) ? format(datum.generated_tonnes / 1000000, '.2f') + ' Mt' : '—'", "as": "generated_label"},
+    {"calculate": "isValid(datum.recovered_tonnes) ? format(datum.recovered_tonnes / 1000000, '.2f') + ' Mt' : '—'", "as": "recovered_label"},
+    {"calculate": "isValid(datum.disposal_tonnes) ? format(datum.disposal_tonnes / 1000000, '.2f') + ' Mt' : '—'", "as": "disposal_label"},
+    {"calculate": "isValid(datum.landfill_or_disposal_share) ? format(datum.landfill_or_disposal_share * 100, '.1f') + '%' : '—'", "as": "disposal_share_label"}
+  ],
+  "encoding": {
+    "x": {
+      "field": "category",
+      "type": "nominal",
+      "title": "Material",
+      "axis": {
+        "labelAngle": -30,
+        "labelLimit": 180,
+        "labelExpr": "datum.label === 'Building and demolition materials' ? 'Building & demolition' : (datum.label === 'Textiles, leather and rubber (excl. tyres)' ? 'Textiles/leather/rubber' : (datum.label === 'Paper and cardboard' ? 'Paper/cardboard' : datum.label))"
+      }
+    },
+    "y": {
+      "field": "state_full",
+      "type": "nominal",
+      "title": null,
+      "sort": [
+        "New South Wales",
+        "Victoria",
+        "Queensland",
+        "South Australia",
+        "Western Australia",
+        "Tasmania",
+        "Northern Territory",
+        "Australian Capital Territory"
+      ]
+    }
+  },
+  "layer": [
+    {
+      "params": [
+        {
+          "name": "hover_row",
+          "select": {
+            "type": "point",
+            "fields": ["state_full"],
+            "on": "mouseover",
+            "clear": "mouseout"
+          }
+        },
+        {
+          "name": "hover_col",
+          "select": {
+            "type": "point",
+            "fields": ["category"],
+            "on": "mouseover",
+            "clear": "mouseout"
+          }
+        },
+        {
+          "name": "hover_cell",
+          "select": {
+            "type": "point",
+            "fields": ["category", "state_full"],
+            "on": "mouseover",
+            "clear": "mouseout"
+          }
+        },
+        {
+          "name": "select_cell",
+          "select": {
+            "type": "point",
+            "fields": ["category", "state_full"],
+            "on": "click",
+            "clear": "dblclick"
+          }
+        }
+      ],
+      "mark": {"type": "rect"},
+      "encoding": {
+        "color": {
+          "condition": {"test": "!isValid(datum.recovery_rate)", "value": "#d0cbc4"},
+          "field": "recovery_rate",
+          "type": "quantitative",
+          "title": "Recovery rate",
+          "scale": {"scheme": "redyellowgreen", "domain": [0, 1]},
+          "legend": {"format": ".0%", "orient": "right"}
+        },
+        "opacity": {
+          "condition": [
+            {
+              "test": "length(data('select_cell_store')) === 0 && length(data('hover_row_store')) === 0 && length(data('hover_col_store')) === 0",
+              "value": 1.0
+            },
+            {"param": "hover_row", "empty": false, "value": 1.0},
+            {"param": "hover_col", "empty": false, "value": 1.0},
+            {
+              "test": "length(data('select_cell_store')) > 0 && (data('select_cell_store')[0].values[0] === datum.category || data('select_cell_store')[0].values[1] === datum.state_full)",
+              "value": 1.0
+            }
+          ],
+          "value": 0.32
+        },
+        "stroke": {
+          "condition": [
+            {"param": "select_cell", "empty": false, "value": "#1b3a26"},
+            {"param": "hover_cell", "empty": false, "value": "#1b3a26"}
+          ],
+          "value": "#ffffff"
+        },
+        "strokeWidth": {
+          "condition": [
+            {"param": "select_cell", "empty": false, "value": 2.5},
+            {"param": "hover_cell", "empty": false, "value": 2}
+          ],
+          "value": 1
+        },
+        "tooltip": [
+          {"field": "state_full", "type": "nominal", "title": "State / Territory"},
+          {"field": "category", "type": "nominal", "title": "Material"},
+          {"field": "recovery_label", "type": "nominal", "title": "Recovery rate"},
+          {"field": "generated_label", "type": "nominal", "title": "Waste generated"},
+          {"field": "recovered_label", "type": "nominal", "title": "Recovered waste"},
+          {"field": "disposal_label", "type": "nominal", "title": "Disposed waste"},
+          {"field": "disposal_share_label", "type": "nominal", "title": "Disposal share"}
+        ]
+      }
+    },
+    {
+      "transform": [{"filter": "!isValid(datum.recovery_rate)"}],
+      "mark": {
+        "type": "text",
+        "align": "center",
+        "baseline": "middle",
+        "fontSize": 11,
+        "fontWeight": 600,
+        "color": "#5f5a52",
+        "tooltip": null
+      },
+      "encoding": {
+        "text": {"value": "N/A"}
+      }
+    }
+  ],
+  "config": {
+    "view": {"stroke": null},
+    "axis": {"labelColor": "#2c2c2c", "titleColor": "#2c2c2c"},
+    "background": "transparent"
+  }
+}

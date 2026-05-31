@@ -1,0 +1,205 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "Stacked area: Australia's waste fate over time (million tonnes), 2006-07 to 2022-23. A pill row above the chart lets viewers highlight one fate; other layers fade but stay visible.",
+  "padding": {"top": 6, "right": 16, "bottom": 8, "left": 8},
+  "width": "container",
+  "height": 360,
+  "data": {
+    "url": "data/waste_kpi_by_year.csv",
+    "format": {"type": "csv"}
+  },
+  "transform": [
+    {
+      "fold": [
+        "recycling_tonnes",
+        "energy_recovery_tonnes",
+        "waste_reuse_tonnes",
+        "disposal_tonnes"
+      ],
+      "as": ["fate_key", "value"]
+    },
+    {
+      "calculate": "{'recycling_tonnes':'Recycling','energy_recovery_tonnes':'Energy recovery','waste_reuse_tonnes':'Waste reuse','disposal_tonnes':'Disposal'}[datum.fate_key]",
+      "as": "fate"
+    },
+    {"calculate": "datum.value / 1000000", "as": "million_tonnes"},
+    {
+      "joinaggregate": [{"op": "sum", "field": "value", "as": "year_total"}],
+      "groupby": ["financial_year"]
+    },
+    {"calculate": "datum.year_total > 0 ? datum.value / datum.year_total : 0", "as": "share_of_total"},
+    {"calculate": "format(datum.million_tonnes, '.2f') + ' Mt'", "as": "amount_label"},
+    {"calculate": "format(datum.share_of_total * 100, '.1f') + '%'", "as": "share_label"}
+  ],
+  "params": [
+    {"name": "focus_fate", "value": "Show all"}
+  ],
+  "layer": [
+    {
+      "mark": {"type": "area", "interpolate": "monotone"},
+      "encoding": {
+        "x": {
+          "field": "financial_year",
+          "type": "ordinal",
+          "title": null,
+          "sort": {"field": "fy_start", "order": "ascending"},
+          "axis": {"labelAngle": -45}
+        },
+        "y": {
+          "field": "million_tonnes",
+          "type": "quantitative",
+          "title": "Waste (million tonnes)",
+          "stack": "zero"
+        },
+        "color": {
+          "field": "fate",
+          "type": "nominal",
+          "title": "Fate",
+          "scale": {
+            "domain": ["Recycling", "Energy recovery", "Waste reuse", "Disposal"],
+            "range": ["#2d7d46", "#7fbf6a", "#8cc5e3", "#a94442"]
+          },
+          "legend": null
+        },
+        "order": {
+          "field": "fate",
+          "type": "nominal",
+          "sort": "ascending"
+        },
+        "opacity": {
+          "condition": [
+            {"test": "focus_fate === 'Show all'", "value": 0.9},
+            {"test": "datum.fate === focus_fate", "value": 0.95}
+          ],
+          "value": 0.2
+        },
+        "tooltip": [
+          {"field": "financial_year", "type": "nominal", "title": "Financial year"},
+          {"field": "fate", "type": "nominal", "title": "Fate"},
+          {"field": "amount_label", "type": "nominal", "title": "Waste amount"},
+          {"field": "share_label", "type": "nominal", "title": "Share of total"}
+        ]
+      }
+    },
+    {
+      "transform": [
+        {"filter": "datum.financial_year === '2022–23' && datum.fate === 'Disposal'"}
+      ],
+      "mark": {
+        "type": "text",
+        "align": "right",
+        "baseline": "middle",
+        "dx": -8,
+        "dy": -8,
+        "fontSize": 11,
+        "fontWeight": "bold",
+        "color": "#1b3a26"
+      },
+      "encoding": {
+        "x": {
+          "field": "financial_year",
+          "type": "ordinal",
+          "sort": {"field": "fy_start", "order": "ascending"}
+        },
+        "y": {
+          "field": "million_tonnes",
+          "type": "quantitative"
+        },
+        "text": {"value": "25.7 Mt still disposed"},
+        "opacity": {
+          "condition": {
+            "test": "focus_fate === 'Show all' || focus_fate === 'Disposal'",
+            "value": 1
+          },
+          "value": 0.25
+        }
+      }
+    },
+    {
+      "transform": [{"filter": "focus_fate !== 'Show all' && datum.fate === focus_fate"}],
+      "mark": {
+        "type": "line",
+        "interpolate": "monotone",
+        "strokeWidth": 3,
+        "stroke": "#ffffff",
+        "strokeJoin": "round",
+        "strokeCap": "round"
+      },
+      "encoding": {
+        "x": {
+          "field": "financial_year",
+          "type": "ordinal",
+          "sort": {"field": "fy_start", "order": "ascending"}
+        },
+        "y": {"field": "million_tonnes", "type": "quantitative"},
+        "order": {"field": "fy_start", "type": "quantitative"}
+      }
+    },
+    {
+      "transform": [{"filter": "focus_fate !== 'Show all' && datum.fate === focus_fate"}],
+      "mark": {
+        "type": "line",
+        "interpolate": "monotone",
+        "strokeWidth": 1.8,
+        "strokeJoin": "round",
+        "strokeCap": "round"
+      },
+      "encoding": {
+        "x": {
+          "field": "financial_year",
+          "type": "ordinal",
+          "sort": {"field": "fy_start", "order": "ascending"}
+        },
+        "y": {"field": "million_tonnes", "type": "quantitative"},
+        "color": {
+          "field": "fate",
+          "type": "nominal",
+          "scale": {
+            "domain": ["Recycling", "Energy recovery", "Waste reuse", "Disposal"],
+            "range": ["#2d7d46", "#7fbf6a", "#8cc5e3", "#a94442"]
+          },
+          "legend": null
+        },
+        "order": {"field": "fy_start", "type": "quantitative"}
+      }
+    },
+    {
+      "transform": [{"filter": "focus_fate !== 'Show all' && datum.fate === focus_fate"}],
+      "mark": {
+        "type": "point",
+        "filled": true,
+        "size": 75,
+        "stroke": "#ffffff",
+        "strokeWidth": 1.5
+      },
+      "encoding": {
+        "x": {
+          "field": "financial_year",
+          "type": "ordinal",
+          "sort": {"field": "fy_start", "order": "ascending"}
+        },
+        "y": {"field": "million_tonnes", "type": "quantitative"},
+        "color": {
+          "field": "fate",
+          "type": "nominal",
+          "scale": {
+            "domain": ["Recycling", "Energy recovery", "Waste reuse", "Disposal"],
+            "range": ["#2d7d46", "#7fbf6a", "#8cc5e3", "#a94442"]
+          },
+          "legend": null
+        },
+        "tooltip": [
+          {"field": "financial_year", "type": "nominal", "title": "Financial year"},
+          {"field": "fate", "type": "nominal", "title": "Fate"},
+          {"field": "amount_label", "type": "nominal", "title": "Waste amount"},
+          {"field": "share_label", "type": "nominal", "title": "Share of total"}
+        ]
+      }
+    }
+  ],
+  "config": {
+    "view": {"stroke": null},
+    "axis": {"labelColor": "#2c2c2c", "titleColor": "#2c2c2c"},
+    "background": "transparent"
+  }
+}

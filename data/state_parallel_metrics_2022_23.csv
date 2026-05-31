@@ -1,0 +1,41 @@
+jurisdiction,state_full,state_order,metric,metric_order,raw_value,display_value,normalised_value,higher_is_better
+NSW,New South Wales,1,Waste generated per person,1,3.2942880693402494,3.29 t/person,1.0,context-dependent
+Vic,Victoria,2,Waste generated per person,1,2.362874938796385,2.36 t/person,0.4386912473892456,context-dependent
+Qld,Queensland,3,Waste generated per person,1,2.799767846048866,2.80 t/person,0.7019813006990825,context-dependent
+SA,South Australia,4,Waste generated per person,1,2.821787626932961,2.82 t/person,0.7152513474006964,context-dependent
+WA,Western Australia,5,Waste generated per person,1,3.0522558611684927,3.05 t/person,0.8541412050083642,context-dependent
+Tas,Tasmania,6,Waste generated per person,1,1.9283497476328169,1.93 t/person,0.17682807944404585,context-dependent
+NT,Northern Territory,7,Waste generated per person,1,1.6349283565054085,1.63 t/person,0.0,context-dependent
+ACT,Australian Capital Territory,8,Waste generated per person,1,2.5357795801200935,2.54 t/person,0.5428908612441096,context-dependent
+NSW,New South Wales,1,Recovered waste per person,2,2.407325611669703,2.41 t/person,1.0,context-dependent
+Vic,Victoria,2,Recovered waste per person,2,1.5562238417768437,1.56 t/person,0.5390547147794985,context-dependent
+Qld,Queensland,3,Recovered waste per person,2,1.3269746123736907,1.33 t/person,0.41489641177524217,context-dependent
+SA,South Australia,4,Recovered waste per person,2,2.3262404678455453,2.33 t/person,0.9560853753695321,context-dependent
+WA,Western Australia,5,Recovered waste per person,2,2.09253367197759,2.09 t/person,0.8295129142490656,context-dependent
+Tas,Tasmania,6,Recovered waste per person,2,1.0721665157034408,1.07 t/person,0.27689576960650725,context-dependent
+NT,Northern Territory,7,Recovered waste per person,2,0.5608987207086218,0.56 t/person,0.0,context-dependent
+ACT,Australian Capital Territory,8,Recovered waste per person,2,1.8519838012767884,1.85 t/person,0.6992343357262012,context-dependent
+NSW,New South Wales,1,Disposal waste per person,3,0.8869624576705463,0.89 t/person,0.40052890337599373,false
+Vic,Victoria,2,Disposal waste per person,3,0.8066510970195413,0.81 t/person,0.3183475953723946,false
+Qld,Queensland,3,Disposal waste per person,3,1.4727932336751768,1.47 t/person,1.0,false
+SA,South Australia,4,Disposal waste per person,3,0.4955471590874158,0.50 t/person,0.0,false
+WA,Western Australia,5,Disposal waste per person,3,0.9597221891909024,0.96 t/person,0.47498275221959113,false
+Tas,Tasmania,6,Disposal waste per person,3,0.8561832319293752,0.86 t/person,0.36903302271548055,false
+NT,Northern Territory,7,Disposal waste per person,3,1.074029635796787,1.07 t/person,0.5919517015746486,false
+ACT,Australian Capital Territory,8,Disposal waste per person,3,0.6837957788433051,0.68 t/person,0.1926317481861461,false
+NSW,New South Wales,1,Recovery rate,4,0.7307574689883817,73.1%,0.8054739705079115,true
+Vic,Victoria,2,Recovery rate,4,0.6586145615347556,65.9%,0.6555862602519663,true
+Qld,Queensland,3,Recovery rate,4,0.4739588013507496,47.4%,0.27193622372768356,true
+SA,South Australia,4,Recovery rate,4,0.8243853809699943,82.4%,1.0,true
+WA,Western Australia,5,Recovery rate,4,0.6855695482804338,68.6%,0.7115892879354033,true
+Tas,Tasmania,6,Recovery rate,4,0.5560021033630439,55.6%,0.44239348854424987,true
+NT,Northern Territory,7,Recovery rate,4,0.3430723545021382,34.3%,0.0,true
+ACT,Australian Capital Territory,8,Recovery rate,4,0.7303410027416812,73.0%,0.8046086994186232,true
+NSW,New South Wales,1,Disposal share,5,0.2692425310116183,26.9%,0.19452602949208864,false
+Vic,Victoria,2,Disposal share,5,0.3413854384652443,34.1%,0.3444137397480335,false
+Qld,Queensland,3,Disposal share,5,0.5260411986492508,52.6%,0.7280637762723172,false
+SA,South Australia,4,Disposal share,5,0.1756146190300057,17.6%,0.0,false
+WA,Western Australia,5,Disposal share,5,0.3144304517195661,31.4%,0.2884107120645965,false
+Tas,Tasmania,6,Disposal share,5,0.4439978966369559,44.4%,0.5576065114557497,false
+NT,Northern Territory,7,Disposal share,5,0.6569276454978619,65.7%,1.0,false
+ACT,Australian Capital Territory,8,Disposal share,5,0.2696589972583188,27.0%,0.19539130058137696,false
